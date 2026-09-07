@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: job-apply-ai
+  datasource:
+    url: jdbc:postgresql://localhost:${DB_PORT:5632}/${DB_NAME:jobapplyaidb}
+    username: ${DB_USER:admin}
+    password: ${DB_PASSWORD:admin}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:${KEYCLOAK_PORT:8280}/realms/job-apply-ai
+
+keycloak:
+  url: http://localhost:${KEYCLOAK_PORT:8280}
+  realm: job-apply-ai
+  client-id: job-apply-ai-api
+  client-secret: ${KEYCLOAK_CLIENT_SECRET:}
+
+# Coleta automatica de vagas (Fase 2).
+# Cada "board" é o identificador publico da empresa no ATS:
+#   Greenhouse -> https://boards-api.greenhouse.io/v1/boards/{board}/jobs
+#   Lever      -> https://api.lever.co/v0/postings/{board}
+collector:
+  enabled: true
+  # Todo dia as 07:00. Formato: segundo minuto hora dia mes dia-da-semana
+  cron: "0 0 7 * * *"
+  timeout-seconds: 30
+  greenhouse:
+    boards:
+      - stripe
+  lever:
+    boards:
+      - leverdemo
+
+server:
+  port: 8081

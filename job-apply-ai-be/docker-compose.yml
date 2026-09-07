@@ -1,0 +1,59 @@
+name: ${COMPOSE_PROJECT_NAME:-job-apply-ai}
+
+services:
+  job-apply-ai-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    ports:
+      - "${DB_PORT:-5632}:5432"
+    environment:
+      POSTGRES_USER: ${DB_USER:-admin}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-admin}
+      POSTGRES_DB: ${DB_NAME:-jobapplyaidb}
+    volumes:
+      - job-apply-ai-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-admin} -d ${DB_NAME:-jobapplyaidb}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  job-apply-ai-keycloak-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    ports:
+      - "${KEYCLOAK_DB_PORT:-5633}:5432"
+    environment:
+      POSTGRES_USER: ${KEYCLOAK_DB_USER:-keycloak}
+      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:-password}
+      POSTGRES_DB: ${KEYCLOAK_DB_NAME:-keycloakdb}
+    volumes:
+      - job-apply-ai-keycloak-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${KEYCLOAK_DB_USER:-keycloak} -d ${KEYCLOAK_DB_NAME:-keycloakdb}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  keycloak-app:
+    image: quay.io/keycloak/keycloak:24.0.1
+    command: start-dev
+    restart: unless-stopped
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://job-apply-ai-keycloak-db:5432/${KEYCLOAK_DB_NAME:-keycloakdb}
+      KC_DB_USERNAME: ${KEYCLOAK_DB_USER:-keycloak}
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:-password}
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+    ports:
+      - "${KEYCLOAK_PORT:-8280}:8080"
+    depends_on:
+      job-apply-ai-keycloak-db:
+        condition: service_healthy
+
+volumes:
+  job-apply-ai-db-data:
+  job-apply-ai-keycloak-db-data:
