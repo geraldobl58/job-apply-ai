@@ -1,4 +1,4 @@
-package com.job_apply_ai_be.job_apply_ai.job.services;
+package com.job_apply_ai_be.job_apply_ai.common.matching;
 
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -7,6 +7,9 @@ import java.util.regex.Pattern;
  * Normaliza uma skill (ou a description de uma vaga) pra permitir comparacao
  * por ocorrencia: lowercase, remove tudo que nao for letra/numero/'+'/'#',
  * depois resolve sinonimos conhecidos pra uma forma canonica.
+ *
+ * Vive em common porque duas features precisam dela: job (matching da SPEC 04)
+ * e application (checklist de ATS da SPEC 06) — mesmo raciocinio do WorkMode/JobSource.
  */
 public final class SkillNormalizer {
 

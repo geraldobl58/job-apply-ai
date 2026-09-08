@@ -1,5 +1,6 @@
 package com.job_apply_ai_be.job_apply_ai.job.services;
 
+import com.job_apply_ai_be.job_apply_ai.common.matching.SkillNormalizer;
 import com.job_apply_ai_be.job_apply_ai.job.entities.Job;
 import com.job_apply_ai_be.job_apply_ai.job.services.impl.IMatchImpl;
 import com.job_apply_ai_be.job_apply_ai.profile.entities.Profile;

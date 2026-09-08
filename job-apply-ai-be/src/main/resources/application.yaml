@@ -42,5 +42,12 @@ collector:
     boards:
       - leverdemo
 
+# Geracao de curriculo por vaga via API da Claude (SPEC 06).
+claude:
+  api-key: ${ANTHROPIC_API_KEY:}
+  model: claude-sonnet-5
+  max-tokens: 4096
+  timeout-seconds: 60
+
 server:
   port: 8081
