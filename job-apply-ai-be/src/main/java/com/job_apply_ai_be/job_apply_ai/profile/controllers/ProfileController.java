@@ -3,6 +3,7 @@ package com.job_apply_ai_be.job_apply_ai.profile.controllers;
 import com.job_apply_ai_be.job_apply_ai.profile.dto.ProfileRequestDTO;
 import com.job_apply_ai_be.job_apply_ai.profile.dto.ProfileResponseDTO;
 import com.job_apply_ai_be.job_apply_ai.profile.services.impl.IProfileImpl;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -15,6 +16,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/v1/profile")
 @RequiredArgsConstructor
+@Tag(name = "Profile", description = "Curriculo mestre: dados pessoais, experiencias, formacao e skills")
 public class ProfileController {
     private final IProfileImpl profileService;
 
