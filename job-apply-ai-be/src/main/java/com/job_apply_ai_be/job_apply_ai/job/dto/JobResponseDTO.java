@@ -21,6 +21,7 @@ public class JobResponseDTO {
     private WorkMode workMode;
     private LocalDate postedAt;
     private Double matchScore;
+    private Boolean remoteEligibleLatam;
     private boolean saved;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

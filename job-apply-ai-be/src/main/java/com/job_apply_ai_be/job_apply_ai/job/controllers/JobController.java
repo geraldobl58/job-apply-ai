@@ -4,8 +4,11 @@ import com.job_apply_ai_be.job_apply_ai.job.dto.CollectionResultDTO;
 import com.job_apply_ai_be.job_apply_ai.job.dto.JobRequestDTO;
 import com.job_apply_ai_be.job_apply_ai.job.dto.JobResponseDTO;
 import com.job_apply_ai_be.job_apply_ai.job.dto.MatchResultDTO;
+import com.job_apply_ai_be.job_apply_ai.job.dto.RegionReprocessResultDTO;
 import com.job_apply_ai_be.job_apply_ai.job.services.impl.IJobCollectorImpl;
 import com.job_apply_ai_be.job_apply_ai.job.services.impl.IJobImpl;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -18,6 +21,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/v1/job")
 @RequiredArgsConstructor
+@Tag(name = "Vagas", description = "Vagas coletadas dos ATS ou cadastradas a mao, matching e coleta sob demanda")
 public class JobController {
     private final IJobImpl jobService;
     private final IJobCollectorImpl jobCollector;
@@ -37,14 +41,26 @@ public class JobController {
         return ResponseEntity.status(HttpStatus.OK).body(jobService.recalculateScores());
     }
 
+    /** Recalcula o remoteEligibleLatam de todas as vagas, a partir do location/description ja salvos. */
+    @PostMapping("/reprocess-region")
+    public ResponseEntity<RegionReprocessResultDTO> reprocessRegion() {
+        return ResponseEntity.status(HttpStatus.OK).body(jobService.reprocessRegion());
+    }
+
     @PostMapping
     public ResponseEntity<JobResponseDTO> create(@Valid @RequestBody JobRequestDTO request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(jobService.create(request));
     }
 
     @GetMapping
-    public ResponseEntity<List<JobResponseDTO>> findAll(@RequestParam(required = false) Integer minScore) {
-        return ResponseEntity.status(HttpStatus.OK).body(jobService.findAll(minScore));
+    public ResponseEntity<List<JobResponseDTO>> findAll(
+            @RequestParam(required = false)
+            @Parameter(description = "Score minimo (0-100) pra aparecer na lista. Sem informar, usa o limiar atual do MatchRule.")
+            Integer minScore,
+            @RequestParam(required = false)
+            @Parameter(description = "true = so vagas REMOTE elegiveis pra Brasil/LATAM.")
+            Boolean remoteOnly) {
+        return ResponseEntity.status(HttpStatus.OK).body(jobService.findAll(minScore, remoteOnly));
     }
 
     @GetMapping("/saved")

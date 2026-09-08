@@ -11,10 +11,11 @@ import org.mapstruct.MappingTarget;
 @Mapper(componentModel = "spring")
 public interface IJobMapper {
 
-    // matchScore e saved nao vem do cliente: um é calculado na Fase 3,
-    // o outro tem endpoint proprio (toggleSaved).
+    // matchScore, remoteEligibleLatam e saved nao vem do cliente: os dois primeiros
+    // sao calculados (Fase 3 e SPEC 05), o terceiro tem endpoint proprio (toggleSaved).
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "matchScore", ignore = true)
+    @Mapping(target = "remoteEligibleLatam", ignore = true)
     @Mapping(target = "saved", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
@@ -25,6 +26,7 @@ public interface IJobMapper {
     /** Copia os campos do request por cima de uma entidade ja gerenciada pelo JPA. */
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "matchScore", ignore = true)
+    @Mapping(target = "remoteEligibleLatam", ignore = true)
     @Mapping(target = "saved", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
@@ -36,6 +38,7 @@ public interface IJobMapper {
      */
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "matchScore", ignore = true)
+    @Mapping(target = "remoteEligibleLatam", ignore = true)
     @Mapping(target = "saved", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)

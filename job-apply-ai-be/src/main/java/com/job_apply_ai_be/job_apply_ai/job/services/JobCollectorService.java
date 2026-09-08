@@ -3,6 +3,7 @@ package com.job_apply_ai_be.job_apply_ai.job.services;
 import com.job_apply_ai_be.job_apply_ai.common.enums.JobSource;
 import com.job_apply_ai_be.job_apply_ai.common.scraping.CollectorProperties;
 import com.job_apply_ai_be.job_apply_ai.common.scraping.JobBoardClient;
+import com.job_apply_ai_be.job_apply_ai.common.scraping.JobText;
 import com.job_apply_ai_be.job_apply_ai.common.scraping.RawJob;
 import com.job_apply_ai_be.job_apply_ai.job.dto.CollectionResultDTO;
 import com.job_apply_ai_be.job_apply_ai.job.entities.Job;
@@ -82,6 +83,9 @@ public class JobCollectorService implements IJobCollectorImpl {
             if (knownUrls.add(rawJob.url())) {
                 Job job = jobMapper.toEntity(rawJob);
                 job.setMatchScore(matchService.calculateScore(job));
+                job.setRemoteEligibleLatam(
+                        JobText.parseRemoteEligibility(job.getWorkMode(), job.getLocation(), job.getDescription())
+                );
                 toCreate.add(job);
             }
         }
