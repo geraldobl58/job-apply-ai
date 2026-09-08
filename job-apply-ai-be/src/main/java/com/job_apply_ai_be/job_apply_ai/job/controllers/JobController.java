@@ -3,6 +3,7 @@ package com.job_apply_ai_be.job_apply_ai.job.controllers;
 import com.job_apply_ai_be.job_apply_ai.job.dto.CollectionResultDTO;
 import com.job_apply_ai_be.job_apply_ai.job.dto.JobRequestDTO;
 import com.job_apply_ai_be.job_apply_ai.job.dto.JobResponseDTO;
+import com.job_apply_ai_be.job_apply_ai.job.dto.MatchResultDTO;
 import com.job_apply_ai_be.job_apply_ai.job.services.impl.IJobCollectorImpl;
 import com.job_apply_ai_be.job_apply_ai.job.services.impl.IJobImpl;
 import jakarta.validation.Valid;
@@ -30,14 +31,20 @@ public class JobController {
         return ResponseEntity.status(HttpStatus.OK).body(jobCollector.collect());
     }
 
+    /** Recalcula o matchScore de todas as vagas, sob demanda (ex.: depois de editar o Profile). */
+    @PostMapping("/match")
+    public ResponseEntity<MatchResultDTO> recalculateScores() {
+        return ResponseEntity.status(HttpStatus.OK).body(jobService.recalculateScores());
+    }
+
     @PostMapping
     public ResponseEntity<JobResponseDTO> create(@Valid @RequestBody JobRequestDTO request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(jobService.create(request));
     }
 
     @GetMapping
-    public ResponseEntity<List<JobResponseDTO>> findAll() {
-        return ResponseEntity.status(HttpStatus.OK).body(jobService.findAll());
+    public ResponseEntity<List<JobResponseDTO>> findAll(@RequestParam(required = false) Integer minScore) {
+        return ResponseEntity.status(HttpStatus.OK).body(jobService.findAll(minScore));
     }
 
     @GetMapping("/saved")

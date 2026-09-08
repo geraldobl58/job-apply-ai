@@ -9,6 +9,7 @@ import com.job_apply_ai_be.job_apply_ai.job.entities.Job;
 import com.job_apply_ai_be.job_apply_ai.job.mapper.IJobMapper;
 import com.job_apply_ai_be.job_apply_ai.job.repositories.JobRepository;
 import com.job_apply_ai_be.job_apply_ai.job.services.impl.IJobCollectorImpl;
+import com.job_apply_ai_be.job_apply_ai.job.services.impl.IMatchImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -42,6 +43,7 @@ public class JobCollectorService implements IJobCollectorImpl {
     private final CollectorProperties properties;
     private final JobRepository jobRepository;
     private final IJobMapper jobMapper;
+    private final IMatchImpl matchService;
 
     /**
      * Sem @Transactional de proposito.
@@ -78,7 +80,9 @@ public class JobCollectorService implements IJobCollectorImpl {
             // os dois casos de uma vez: vaga ja gravada em rodadas anteriores e
             // vaga repetida dentro da propria rodada (duas empresas, mesmo link).
             if (knownUrls.add(rawJob.url())) {
-                toCreate.add(jobMapper.toEntity(rawJob));
+                Job job = jobMapper.toEntity(rawJob);
+                job.setMatchScore(matchService.calculateScore(job));
+                toCreate.add(job);
             }
         }
 
