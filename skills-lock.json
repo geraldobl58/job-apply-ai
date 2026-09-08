@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "skills": {
+    "caveman": {
+      "source": "juliusbrussee/caveman",
+      "sourceType": "github",
+      "skillPath": "skills/caveman/SKILL.md",
+      "computedHash": "fa7c0951349ae3782a20e55c6d1e72e4c23585b7932bb5e021c17c4f8f055a07"
+    },
+    "spec": {
+      "source": "geraldobl58/skills",
+      "sourceType": "github",
+      "skillPath": "skills/engineering/spec/SKILL.md",
+      "computedHash": "76e8a95521aca3b14b2cb39df4f6249b427403c6d8e316b665d2712c14cbb8cd"
+    },
+    "spec-impl": {
+      "source": "geraldobl58/skills",
+      "sourceType": "github",
+      "skillPath": "skills/engineering/spec-impl/SKILL.md",
+      "computedHash": "25c61bb703d25c90d326e544b39d3716348ad0d1f6e5e499b6375bde573c5496"
+    }
+  }
+}
