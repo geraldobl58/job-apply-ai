@@ -4,10 +4,13 @@ import com.job_apply_ai_be.job_apply_ai.common.exceptions.DuplicateResourceExcep
 import com.job_apply_ai_be.job_apply_ai.common.exceptions.NotFoundResourceException;
 import com.job_apply_ai_be.job_apply_ai.job.dto.JobRequestDTO;
 import com.job_apply_ai_be.job_apply_ai.job.dto.JobResponseDTO;
+import com.job_apply_ai_be.job_apply_ai.job.dto.MatchResultDTO;
 import com.job_apply_ai_be.job_apply_ai.job.entities.Job;
 import com.job_apply_ai_be.job_apply_ai.job.mapper.IJobMapper;
 import com.job_apply_ai_be.job_apply_ai.job.repositories.JobRepository;
 import com.job_apply_ai_be.job_apply_ai.job.services.impl.IJobImpl;
+import com.job_apply_ai_be.job_apply_ai.job.services.impl.IMatchImpl;
+import com.job_apply_ai_be.job_apply_ai.job.services.impl.IMatchRuleImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +23,8 @@ import java.util.UUID;
 public class JobService implements IJobImpl {
     private final JobRepository jobRepository;
     private final IJobMapper jobMapper;
+    private final IMatchImpl matchService;
+    private final IMatchRuleImpl matchRuleService;
 
     @Override
     @Transactional
@@ -31,13 +36,18 @@ public class JobService implements IJobImpl {
         }
 
         Job job = jobMapper.toEntity(request);
+        job.setMatchScore(matchService.calculateScore(job));
         return jobMapper.toResponse(jobRepository.saveAndFlush(job));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<JobResponseDTO> findAll() {
-        return jobRepository.findAllByOrderByCreatedAtDesc()
+    public List<JobResponseDTO> findAll(Integer minScore) {
+        double threshold = minScore != null
+                ? minScore
+                : matchRuleService.getOrCreate().getThresholdPercentage();
+
+        return jobRepository.findAllByMinScore(threshold)
                 .stream()
                 .map(jobMapper::toResponse)
                 .toList();
@@ -86,6 +96,15 @@ public class JobService implements IJobImpl {
     @Transactional
     public void delete(UUID id) {
         jobRepository.delete(findOrThrow(id));
+    }
+
+    @Override
+    @Transactional
+    public MatchResultDTO recalculateScores() {
+        List<Job> jobs = jobRepository.findAll();
+        jobs.forEach(job -> job.setMatchScore(matchService.calculateScore(job)));
+        jobRepository.saveAll(jobs);
+        return new MatchResultDTO(jobs.size());
     }
 
     private Job findOrThrow(UUID id) {

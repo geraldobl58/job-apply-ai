@@ -1,0 +1,6 @@
+# spec workflow configuration
+#
+# AutoCreateBranch — controla se /spec-impl cria a branch git automaticamente.
+#   true  (padrão) → /spec-impl cria e troca pra spec-NN-slug sem perguntar
+#   false           → /spec-impl pede confirmação [y/N] antes de criar a branch
+AutoCreateBranch: true

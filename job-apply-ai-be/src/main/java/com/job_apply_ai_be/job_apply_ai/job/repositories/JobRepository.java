@@ -3,15 +3,13 @@ package com.job_apply_ai_be.job_apply_ai.job.repositories;
 import com.job_apply_ai_be.job_apply_ai.job.entities.Job;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
 public interface JobRepository extends JpaRepository<Job, UUID> {
-    // Alimenta a tela "Job Search": todas as vagas coletadas, mais recentes primeiro
-    List<Job> findAllByOrderByCreatedAtDesc();
-
     // Alimenta a tela "Saved Jobs"
     List<Job> findBySavedTrueOrderByCreatedAtDesc();
 
@@ -23,4 +21,8 @@ public interface JobRepository extends JpaRepository<Job, UUID> {
     // trazendo apenas a coluna url, resolve tudo em memoria.
     @Query("select j.url from Job j")
     Set<String> findAllUrls();
+
+    // matchScore nulo (vaga ainda sem Profile pra comparar) nunca e filtrado.
+    @Query("select j from Job j where j.matchScore is null or j.matchScore >= :minScore order by j.createdAt desc")
+    List<Job> findAllByMinScore(@Param("minScore") double minScore);
 }
