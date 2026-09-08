@@ -2,9 +2,11 @@ package com.job_apply_ai_be.job_apply_ai.job.services;
 
 import com.job_apply_ai_be.job_apply_ai.common.exceptions.DuplicateResourceException;
 import com.job_apply_ai_be.job_apply_ai.common.exceptions.NotFoundResourceException;
+import com.job_apply_ai_be.job_apply_ai.common.scraping.JobText;
 import com.job_apply_ai_be.job_apply_ai.job.dto.JobRequestDTO;
 import com.job_apply_ai_be.job_apply_ai.job.dto.JobResponseDTO;
 import com.job_apply_ai_be.job_apply_ai.job.dto.MatchResultDTO;
+import com.job_apply_ai_be.job_apply_ai.job.dto.RegionReprocessResultDTO;
 import com.job_apply_ai_be.job_apply_ai.job.entities.Job;
 import com.job_apply_ai_be.job_apply_ai.job.mapper.IJobMapper;
 import com.job_apply_ai_be.job_apply_ai.job.repositories.JobRepository;
@@ -37,17 +39,20 @@ public class JobService implements IJobImpl {
 
         Job job = jobMapper.toEntity(request);
         job.setMatchScore(matchService.calculateScore(job));
+        job.setRemoteEligibleLatam(
+                JobText.parseRemoteEligibility(job.getWorkMode(), job.getLocation(), job.getDescription())
+        );
         return jobMapper.toResponse(jobRepository.saveAndFlush(job));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<JobResponseDTO> findAll(Integer minScore) {
+    public List<JobResponseDTO> findAll(Integer minScore, Boolean remoteOnly) {
         double threshold = minScore != null
                 ? minScore
                 : matchRuleService.getOrCreate().getThresholdPercentage();
 
-        return jobRepository.findAllByMinScore(threshold)
+        return jobRepository.findAllByMinScoreAndRemoteOnly(threshold, Boolean.TRUE.equals(remoteOnly))
                 .stream()
                 .map(jobMapper::toResponse)
                 .toList();
@@ -105,6 +110,17 @@ public class JobService implements IJobImpl {
         jobs.forEach(job -> job.setMatchScore(matchService.calculateScore(job)));
         jobRepository.saveAll(jobs);
         return new MatchResultDTO(jobs.size());
+    }
+
+    @Override
+    @Transactional
+    public RegionReprocessResultDTO reprocessRegion() {
+        List<Job> jobs = jobRepository.findAll();
+        jobs.forEach(job -> job.setRemoteEligibleLatam(
+                JobText.parseRemoteEligibility(job.getWorkMode(), job.getLocation(), job.getDescription())
+        ));
+        jobRepository.saveAll(jobs);
+        return new RegionReprocessResultDTO(jobs.size());
     }
 
     private Job findOrThrow(UUID id) {

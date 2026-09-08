@@ -5,8 +5,27 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.parser.Parser;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
 /** Normalizacoes de texto compartilhadas pelos clients de ATS. */
 public final class JobText {
+
+    // EXCLUDE vence INCLUDE de proposito (SPEC 05): melhor "false"/incerto do
+    // que prometer "aceita Brasil" errado quando o texto tem os dois sinais.
+    private static final List<String> REMOTE_EXCLUDE_KEYWORDS = List.of(
+            "us only", "u.s. only", "usa only", "united states only", "us-based only",
+            "must be based in the us", "must be located in the united states",
+            "uk only", "united kingdom only", "eu only", "europe only", "emea only",
+            "canada only", "within the united states"
+    );
+
+    private static final List<String> REMOTE_INCLUDE_KEYWORDS = List.of(
+            "latam", "latin america", "america latina", "américa latina",
+            "brazil", "brasil", "south america",
+            "worldwide", "anywhere", "global", "any location"
+    );
 
     private JobText() {
     }
@@ -57,6 +76,31 @@ public final class JobText {
             if (value.contains("onsite") || value.contains("on-site") || value.contains("presencial")) {
                 return WorkMode.ONSITE;
             }
+        }
+        return null;
+    }
+
+    /**
+     * Deduz se a vaga REMOTE aceita candidatos do Brasil/LATAM a partir de um
+     * texto livre (localizacao, descricao). So avalia quando workMode e
+     * REMOTE — pra HYBRID/ONSITE a localizacao ja e a fonte da verdade.
+     * Devolve null quando nao ha sinal nenhum (incerto, nao e "nao aceita").
+     */
+    public static Boolean parseRemoteEligibility(WorkMode workMode, String... candidates) {
+        if (workMode != WorkMode.REMOTE) {
+            return null;
+        }
+
+        String combined = Arrays.stream(candidates)
+                .filter(candidate -> candidate != null)
+                .map(String::toLowerCase)
+                .collect(Collectors.joining(" "));
+
+        if (REMOTE_EXCLUDE_KEYWORDS.stream().anyMatch(combined::contains)) {
+            return false;
+        }
+        if (REMOTE_INCLUDE_KEYWORDS.stream().anyMatch(combined::contains)) {
+            return true;
         }
         return null;
     }

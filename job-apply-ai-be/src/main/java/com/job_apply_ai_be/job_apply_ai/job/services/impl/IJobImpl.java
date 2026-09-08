@@ -3,6 +3,7 @@ package com.job_apply_ai_be.job_apply_ai.job.services.impl;
 import com.job_apply_ai_be.job_apply_ai.job.dto.JobRequestDTO;
 import com.job_apply_ai_be.job_apply_ai.job.dto.JobResponseDTO;
 import com.job_apply_ai_be.job_apply_ai.job.dto.MatchResultDTO;
+import com.job_apply_ai_be.job_apply_ai.job.dto.RegionReprocessResultDTO;
 
 import java.util.List;
 import java.util.UUID;
@@ -10,8 +11,11 @@ import java.util.UUID;
 public interface IJobImpl {
     JobResponseDTO create(JobRequestDTO request);
 
-    /** minScore ausente usa o limiar atual do MatchRule; presente, usa o valor informado. */
-    List<JobResponseDTO> findAll(Integer minScore);
+    /**
+     * minScore ausente usa o limiar atual do MatchRule; presente, usa o valor informado.
+     * remoteOnly=true so retorna vagas com remoteEligibleLatam = true.
+     */
+    List<JobResponseDTO> findAll(Integer minScore, Boolean remoteOnly);
     JobResponseDTO findById(UUID id);
     List<JobResponseDTO> findSaved();
     JobResponseDTO update(UUID id, JobRequestDTO request);
@@ -20,4 +24,7 @@ public interface IJobImpl {
 
     /** Recalcula o matchScore de todas as vagas existentes (uso: depois de editar o Profile). */
     MatchResultDTO recalculateScores();
+
+    /** Recalcula o remoteEligibleLatam de todas as vagas existentes, a partir do que ja esta salvo. */
+    RegionReprocessResultDTO reprocessRegion();
 }

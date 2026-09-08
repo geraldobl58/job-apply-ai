@@ -23,6 +23,12 @@ public interface JobRepository extends JpaRepository<Job, UUID> {
     Set<String> findAllUrls();
 
     // matchScore nulo (vaga ainda sem Profile pra comparar) nunca e filtrado.
-    @Query("select j from Job j where j.matchScore is null or j.matchScore >= :minScore order by j.createdAt desc")
-    List<Job> findAllByMinScore(@Param("minScore") double minScore);
+    // remoteOnly=false não aplica o filtro de região (SPEC 05).
+    @Query("""
+            select j from Job j
+            where (j.matchScore is null or j.matchScore >= :minScore)
+            and (:remoteOnly = false or j.remoteEligibleLatam = true)
+            order by j.createdAt desc
+            """)
+    List<Job> findAllByMinScoreAndRemoteOnly(@Param("minScore") double minScore, @Param("remoteOnly") boolean remoteOnly);
 }

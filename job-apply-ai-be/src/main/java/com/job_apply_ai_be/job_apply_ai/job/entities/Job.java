@@ -72,6 +72,13 @@ public class Job {
     @Column(name = "match_score")
     private Double matchScore;
 
+    /**
+     * true = aceita Brasil/LATAM; false = restrita a outra regiao; null = nao
+     * e REMOTE, ou e REMOTE mas nao achou nenhum sinal geografico no texto.
+     */
+    @Column(name = "remote_eligible_latam")
+    private Boolean remoteEligibleLatam;
+
     @Column(name = "saved", nullable = false)
     private boolean saved;
 
