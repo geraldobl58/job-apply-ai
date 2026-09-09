@@ -5,13 +5,16 @@ import com.job_apply_ai_be.job_apply_ai.application.dto.BatchApprovalErrorDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.BatchApprovalResultDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.CandidaturaResponseDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.CoverLetterContentDTO;
+import com.job_apply_ai_be.job_apply_ai.application.dto.DocxFileDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.ResumeContentDTO;
 import com.job_apply_ai_be.job_apply_ai.application.entities.Candidatura;
 import com.job_apply_ai_be.job_apply_ai.application.entities.CandidaturaStatus;
 import com.job_apply_ai_be.job_apply_ai.application.mapper.IApplicationMapper;
 import com.job_apply_ai_be.job_apply_ai.application.repositories.CandidaturaRepository;
 import com.job_apply_ai_be.job_apply_ai.application.services.impl.IApplicationImpl;
+import com.job_apply_ai_be.job_apply_ai.application.services.impl.ICoverLetterDocxImpl;
 import com.job_apply_ai_be.job_apply_ai.application.services.impl.ICoverLetterGenerationImpl;
+import com.job_apply_ai_be.job_apply_ai.application.services.impl.IResumeDocxImpl;
 import com.job_apply_ai_be.job_apply_ai.application.services.impl.IResumeGenerationImpl;
 import com.job_apply_ai_be.job_apply_ai.common.exceptions.AiGenerationException;
 import com.job_apply_ai_be.job_apply_ai.common.exceptions.ApiException;
@@ -39,6 +42,8 @@ public class CandidaturaService implements IApplicationImpl {
     private final ProfileRepository profileRepository;
     private final IResumeGenerationImpl resumeGenerationService;
     private final ICoverLetterGenerationImpl coverLetterGenerationService;
+    private final IResumeDocxImpl resumeDocxService;
+    private final ICoverLetterDocxImpl coverLetterDocxService;
     private final IApplicationMapper applicationMapper;
     private final ObjectMapper objectMapper;
 
@@ -164,11 +169,45 @@ public class CandidaturaService implements IApplicationImpl {
         return candidaturas.stream().map(applicationMapper::toResponse).toList();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public DocxFileDTO resumeDocx(UUID jobId) {
+        Candidatura candidatura = findCandidaturaOrThrow(jobId);
+        Profile profile = findProfileOrThrow();
+        ResumeContentDTO content = deserializeResume(candidatura.getResumeContent());
+
+        byte[] docx = resumeDocxService.render(content, profile, candidatura.getJob());
+        String filename = FilenameSanitizer.forResume(profile, candidatura.getJob());
+        return new DocxFileDTO(filename, docx);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public DocxFileDTO coverLetterDocx(UUID jobId) {
+        Candidatura candidatura = findCandidaturaOrThrow(jobId);
+        if (candidatura.getCoverLetterContent() == null) {
+            throw new NotFoundResourceException(
+                    "Cover letter for job '" + jobId + "' not found — gere a carta antes de exportar"
+            );
+        }
+        Profile profile = findProfileOrThrow();
+        CoverLetterContentDTO content = deserializeCoverLetter(candidatura.getCoverLetterContent());
+
+        byte[] docx = coverLetterDocxService.render(content, profile, candidatura.getJob());
+        String filename = FilenameSanitizer.forCoverLetter(profile, candidatura.getJob());
+        return new DocxFileDTO(filename, docx);
+    }
+
     private Candidatura findCandidaturaOrThrow(UUID jobId) {
         return candidaturaRepository.findByJobId(jobId)
                 .orElseThrow(() -> new NotFoundResourceException(
                         "Candidatura for job '" + jobId + "' not found"
                 ));
+    }
+
+    private Profile findProfileOrThrow() {
+        return profileRepository.findAll().stream().findFirst()
+                .orElseThrow(() -> new NotFoundResourceException("No Profile found"));
     }
 
     private String serialize(ResumeContentDTO content) {
@@ -184,6 +223,22 @@ public class CandidaturaService implements IApplicationImpl {
             return objectMapper.writeValueAsString(content);
         } catch (JacksonException ex) {
             throw new AiGenerationException("Falha ao serializar a carta de apresentacao gerada: " + ex.getMessage());
+        }
+    }
+
+    private ResumeContentDTO deserializeResume(String json) {
+        try {
+            return objectMapper.readValue(json, ResumeContentDTO.class);
+        } catch (JacksonException ex) {
+            throw new AiGenerationException("Curriculo salvo em formato invalido: " + ex.getMessage());
+        }
+    }
+
+    private CoverLetterContentDTO deserializeCoverLetter(String json) {
+        try {
+            return objectMapper.readValue(json, CoverLetterContentDTO.class);
+        } catch (JacksonException ex) {
+            throw new AiGenerationException("Carta de apresentacao salva em formato invalido: " + ex.getMessage());
         }
     }
 }

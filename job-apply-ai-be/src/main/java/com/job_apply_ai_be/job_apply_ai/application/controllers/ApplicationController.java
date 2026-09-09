@@ -3,12 +3,16 @@ package com.job_apply_ai_be.job_apply_ai.application.controllers;
 import com.job_apply_ai_be.job_apply_ai.application.dto.ApproveBatchRequestDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.BatchApprovalResultDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.CandidaturaResponseDTO;
+import com.job_apply_ai_be.job_apply_ai.application.dto.DocxFileDTO;
 import com.job_apply_ai_be.job_apply_ai.application.entities.CandidaturaStatus;
 import com.job_apply_ai_be.job_apply_ai.application.services.impl.IApplicationImpl;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -74,5 +78,26 @@ public class ApplicationController {
     public ResponseEntity<List<CandidaturaResponseDTO>> findAll(
             @RequestParam(required = false) CandidaturaStatus status) {
         return ResponseEntity.status(HttpStatus.OK).body(applicationService.findAll(status));
+    }
+
+    /** Gera e devolve o .docx do curriculo. Disponivel em qualquer status da Candidatura. */
+    @GetMapping("/{jobId}/resume.docx")
+    public ResponseEntity<byte[]> resumeDocx(@PathVariable UUID jobId) {
+        return docxResponse(applicationService.resumeDocx(jobId));
+    }
+
+    /** Gera e devolve o .docx da carta de apresentacao. 404 se a carta ainda nao foi gerada. */
+    @GetMapping("/{jobId}/cover-letter.docx")
+    public ResponseEntity<byte[]> coverLetterDocx(@PathVariable UUID jobId) {
+        return docxResponse(applicationService.coverLetterDocx(jobId));
+    }
+
+    private ResponseEntity<byte[]> docxResponse(DocxFileDTO file) {
+        return ResponseEntity.status(HttpStatus.OK)
+                .contentType(MediaType.parseMediaType(
+                        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename(file.filename()).build().toString())
+                .body(file.content());
     }
 }
