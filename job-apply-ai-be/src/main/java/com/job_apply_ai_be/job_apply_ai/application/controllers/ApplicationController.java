@@ -1,17 +1,24 @@
 package com.job_apply_ai_be.job_apply_ai.application.controllers;
 
+import com.job_apply_ai_be.job_apply_ai.application.dto.ApproveBatchRequestDTO;
+import com.job_apply_ai_be.job_apply_ai.application.dto.BatchApprovalResultDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.CandidaturaResponseDTO;
+import com.job_apply_ai_be.job_apply_ai.application.entities.CandidaturaStatus;
 import com.job_apply_ai_be.job_apply_ai.application.services.impl.IApplicationImpl;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -36,5 +43,36 @@ public class ApplicationController {
     @GetMapping("/{jobId}")
     public ResponseEntity<CandidaturaResponseDTO> findByJobId(@PathVariable UUID jobId) {
         return ResponseEntity.status(HttpStatus.OK).body(applicationService.findByJobId(jobId));
+    }
+
+    /** Move GERADA -> AGUARDANDO_APROVACAO. 409 se o status atual nao for GERADA. */
+    @PostMapping("/{jobId}/submit")
+    public ResponseEntity<CandidaturaResponseDTO> submit(@PathVariable UUID jobId) {
+        return ResponseEntity.status(HttpStatus.OK).body(applicationService.submit(jobId));
+    }
+
+    /** Move AGUARDANDO_APROVACAO -> APROVADA. 409 se o status atual nao for AGUARDANDO_APROVACAO. */
+    @PostMapping("/{jobId}/approve")
+    public ResponseEntity<CandidaturaResponseDTO> approve(@PathVariable UUID jobId) {
+        return ResponseEntity.status(HttpStatus.OK).body(applicationService.approve(jobId));
+    }
+
+    /** Move qualquer status atual -> DESCARTADA, sem precondicao. */
+    @PostMapping("/{jobId}/discard")
+    public ResponseEntity<CandidaturaResponseDTO> discard(@PathVariable UUID jobId) {
+        return ResponseEntity.status(HttpStatus.OK).body(applicationService.discard(jobId));
+    }
+
+    /** Tenta aprovar cada jobId da lista; best-effort, um item invalido nao aborta os demais. */
+    @PostMapping("/approve-batch")
+    public ResponseEntity<BatchApprovalResultDTO> approveBatch(@Valid @RequestBody ApproveBatchRequestDTO request) {
+        return ResponseEntity.status(HttpStatus.OK).body(applicationService.approveBatch(request));
+    }
+
+    /** Lista todas as Candidaturas; com ?status=X, filtra por esse status. */
+    @GetMapping
+    public ResponseEntity<List<CandidaturaResponseDTO>> findAll(
+            @RequestParam(required = false) CandidaturaStatus status) {
+        return ResponseEntity.status(HttpStatus.OK).body(applicationService.findAll(status));
     }
 }
