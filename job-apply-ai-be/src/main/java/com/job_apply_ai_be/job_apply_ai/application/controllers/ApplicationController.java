@@ -3,12 +3,16 @@ package com.job_apply_ai_be.job_apply_ai.application.controllers;
 import com.job_apply_ai_be.job_apply_ai.application.dto.ApproveBatchRequestDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.BatchApprovalResultDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.CandidaturaResponseDTO;
+import com.job_apply_ai_be.job_apply_ai.application.dto.CandidaturaSearchParamsDTO;
+import com.job_apply_ai_be.job_apply_ai.application.dto.CandidaturaSortField;
 import com.job_apply_ai_be.job_apply_ai.application.dto.DocxFileDTO;
 import com.job_apply_ai_be.job_apply_ai.application.entities.CandidaturaStatus;
 import com.job_apply_ai_be.job_apply_ai.application.services.impl.IApplicationImpl;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -22,7 +26,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -73,11 +76,16 @@ public class ApplicationController {
         return ResponseEntity.status(HttpStatus.OK).body(applicationService.approveBatch(request));
     }
 
-    /** Lista todas as Candidaturas; com ?status=X, filtra por esse status. */
+    /** Lista as Candidaturas paginadas; com ?status=X, filtra por esse status. */
     @GetMapping
-    public ResponseEntity<List<CandidaturaResponseDTO>> findAll(
-            @RequestParam(required = false) CandidaturaStatus status) {
-        return ResponseEntity.status(HttpStatus.OK).body(applicationService.findAll(status));
+    public ResponseEntity<Page<CandidaturaResponseDTO>> findAll(
+            @RequestParam(required = false) CandidaturaStatus status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "CREATED_AT") CandidaturaSortField sortBy,
+            @RequestParam(defaultValue = "DESC") Sort.Direction direction) {
+        CandidaturaSearchParamsDTO params = new CandidaturaSearchParamsDTO(status, page, size, sortBy, direction);
+        return ResponseEntity.status(HttpStatus.OK).body(applicationService.findAll(params));
     }
 
     /** Gera e devolve o .docx do curriculo. Disponivel em qualquer status da Candidatura. */

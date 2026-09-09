@@ -1,8 +1,12 @@
 package com.job_apply_ai_be.job_apply_ai.job.controllers;
 
+import com.job_apply_ai_be.job_apply_ai.common.enums.JobSource;
+import com.job_apply_ai_be.job_apply_ai.common.enums.WorkMode;
 import com.job_apply_ai_be.job_apply_ai.job.dto.CollectionResultDTO;
 import com.job_apply_ai_be.job_apply_ai.job.dto.JobRequestDTO;
 import com.job_apply_ai_be.job_apply_ai.job.dto.JobResponseDTO;
+import com.job_apply_ai_be.job_apply_ai.job.dto.JobSearchParamsDTO;
+import com.job_apply_ai_be.job_apply_ai.job.dto.JobSortField;
 import com.job_apply_ai_be.job_apply_ai.job.dto.MatchResultDTO;
 import com.job_apply_ai_be.job_apply_ai.job.dto.RegionReprocessResultDTO;
 import com.job_apply_ai_be.job_apply_ai.job.services.impl.IJobCollectorImpl;
@@ -11,11 +15,12 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -53,19 +58,29 @@ public class JobController {
     }
 
     @GetMapping
-    public ResponseEntity<List<JobResponseDTO>> findAll(
+    public ResponseEntity<Page<JobResponseDTO>> findAll(
             @RequestParam(required = false)
             @Parameter(description = "Score minimo (0-100) pra aparecer na lista. Sem informar, usa o limiar atual do MatchRule.")
             Integer minScore,
             @RequestParam(required = false)
             @Parameter(description = "true = so vagas REMOTE elegiveis pra Brasil/LATAM.")
-            Boolean remoteOnly) {
-        return ResponseEntity.status(HttpStatus.OK).body(jobService.findAll(minScore, remoteOnly));
-    }
-
-    @GetMapping("/saved")
-    public ResponseEntity<List<JobResponseDTO>> findSaved() {
-        return ResponseEntity.status(HttpStatus.OK).body(jobService.findSaved());
+            Boolean remoteOnly,
+            @RequestParam(required = false)
+            @Parameter(description = "true = so vagas salvas, false = so nao salvas. Substitui o antigo GET /saved.")
+            Boolean saved,
+            @RequestParam(required = false)
+            @Parameter(description = "Filtra por nome da empresa (contains, case-insensitive).")
+            String company,
+            @RequestParam(required = false) JobSource source,
+            @RequestParam(required = false) WorkMode workMode,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "CREATED_AT") JobSortField sortBy,
+            @RequestParam(defaultValue = "DESC") Sort.Direction direction) {
+        JobSearchParamsDTO params = new JobSearchParamsDTO(
+                minScore, remoteOnly, saved, company, source, workMode, page, size, sortBy, direction
+        );
+        return ResponseEntity.status(HttpStatus.OK).body(jobService.findAll(params));
     }
 
     @GetMapping("/{id}")

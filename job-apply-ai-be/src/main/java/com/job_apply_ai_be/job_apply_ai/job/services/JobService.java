@@ -5,6 +5,8 @@ import com.job_apply_ai_be.job_apply_ai.common.exceptions.NotFoundResourceExcept
 import com.job_apply_ai_be.job_apply_ai.common.scraping.JobText;
 import com.job_apply_ai_be.job_apply_ai.job.dto.JobRequestDTO;
 import com.job_apply_ai_be.job_apply_ai.job.dto.JobResponseDTO;
+import com.job_apply_ai_be.job_apply_ai.job.dto.JobSearchParamsDTO;
+import com.job_apply_ai_be.job_apply_ai.job.dto.JobSortField;
 import com.job_apply_ai_be.job_apply_ai.job.dto.MatchResultDTO;
 import com.job_apply_ai_be.job_apply_ai.job.dto.RegionReprocessResultDTO;
 import com.job_apply_ai_be.job_apply_ai.job.entities.Job;
@@ -14,6 +16,10 @@ import com.job_apply_ai_be.job_apply_ai.job.services.impl.IJobImpl;
 import com.job_apply_ai_be.job_apply_ai.job.services.impl.IMatchImpl;
 import com.job_apply_ai_be.job_apply_ai.job.services.impl.IMatchRuleImpl;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,30 +53,41 @@ public class JobService implements IJobImpl {
 
     @Override
     @Transactional(readOnly = true)
-    public List<JobResponseDTO> findAll(Integer minScore, Boolean remoteOnly) {
-        double threshold = minScore != null
-                ? minScore
+    public Page<JobResponseDTO> findAll(JobSearchParamsDTO params) {
+        double threshold = params.minScore() != null
+                ? params.minScore()
                 : matchRuleService.getOrCreate().getThresholdPercentage();
 
-        return jobRepository.findAllByMinScoreAndRemoteOnly(threshold, Boolean.TRUE.equals(remoteOnly))
-                .stream()
-                .map(jobMapper::toResponse)
-                .toList();
+        int page = Math.max(0, params.page());
+        int size = Math.min(Math.max(1, params.size()), 100);
+        Sort sort = Sort.by(params.direction(), sortProperty(params.sortBy()));
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        return jobRepository.findFiltered(
+                        threshold,
+                        Boolean.TRUE.equals(params.remoteOnly()),
+                        params.saved(),
+                        params.company(),
+                        params.source(),
+                        params.workMode(),
+                        pageable
+                )
+                .map(jobMapper::toResponse);
+    }
+
+    private String sortProperty(JobSortField sortBy) {
+        return switch (sortBy) {
+            case CREATED_AT -> "createdAt";
+            case MATCH_SCORE -> "matchScore";
+            case POSTED_AT -> "postedAt";
+            case TITLE -> "title";
+        };
     }
 
     @Override
     @Transactional(readOnly = true)
     public JobResponseDTO findById(UUID id) {
         return jobMapper.toResponse(findOrThrow(id));
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<JobResponseDTO> findSaved() {
-        return jobRepository.findBySavedTrueOrderByCreatedAtDesc()
-                .stream()
-                .map(jobMapper::toResponse)
-                .toList();
     }
 
     @Override
