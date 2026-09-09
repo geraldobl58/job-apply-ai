@@ -2,11 +2,11 @@ package com.job_apply_ai_be.job_apply_ai.application.controllers;
 
 import com.job_apply_ai_be.job_apply_ai.application.dto.ApproveBatchRequestDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.BatchApprovalResultDTO;
-import com.job_apply_ai_be.job_apply_ai.application.dto.CandidaturaResponseDTO;
-import com.job_apply_ai_be.job_apply_ai.application.dto.CandidaturaSearchParamsDTO;
-import com.job_apply_ai_be.job_apply_ai.application.dto.CandidaturaSortField;
 import com.job_apply_ai_be.job_apply_ai.application.dto.DocxFileDTO;
-import com.job_apply_ai_be.job_apply_ai.application.entities.CandidaturaStatus;
+import com.job_apply_ai_be.job_apply_ai.application.dto.JobApplicationResponseDTO;
+import com.job_apply_ai_be.job_apply_ai.application.dto.JobApplicationSearchParamsDTO;
+import com.job_apply_ai_be.job_apply_ai.application.dto.JobApplicationSortField;
+import com.job_apply_ai_be.job_apply_ai.application.entities.JobApplicationStatus;
 import com.job_apply_ai_be.job_apply_ai.application.services.impl.IApplicationImpl;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -37,36 +37,36 @@ public class ApplicationController {
 
     /** Gera o curriculo pra essa vaga; se ja existir, sobrescreve. */
     @PostMapping("/{jobId}/generate")
-    public ResponseEntity<CandidaturaResponseDTO> generate(@PathVariable UUID jobId) {
+    public ResponseEntity<JobApplicationResponseDTO> generate(@PathVariable UUID jobId) {
         return ResponseEntity.status(HttpStatus.OK).body(applicationService.generate(jobId));
     }
 
     /** Gera a carta de apresentacao pra essa vaga; se ja existir, sobrescreve. 404 se o curriculo ainda nao foi gerado. */
     @PostMapping("/{jobId}/generate-cover-letter")
-    public ResponseEntity<CandidaturaResponseDTO> generateCoverLetter(@PathVariable UUID jobId) {
+    public ResponseEntity<JobApplicationResponseDTO> generateCoverLetter(@PathVariable UUID jobId) {
         return ResponseEntity.status(HttpStatus.OK).body(applicationService.generateCoverLetter(jobId));
     }
 
     @GetMapping("/{jobId}")
-    public ResponseEntity<CandidaturaResponseDTO> findByJobId(@PathVariable UUID jobId) {
+    public ResponseEntity<JobApplicationResponseDTO> findByJobId(@PathVariable UUID jobId) {
         return ResponseEntity.status(HttpStatus.OK).body(applicationService.findByJobId(jobId));
     }
 
-    /** Move GERADA -> AGUARDANDO_APROVACAO. 409 se o status atual nao for GERADA. */
+    /** Move GENERATED -> AWAITING_APPROVAL. 409 se o status atual nao for GENERATED. */
     @PostMapping("/{jobId}/submit")
-    public ResponseEntity<CandidaturaResponseDTO> submit(@PathVariable UUID jobId) {
+    public ResponseEntity<JobApplicationResponseDTO> submit(@PathVariable UUID jobId) {
         return ResponseEntity.status(HttpStatus.OK).body(applicationService.submit(jobId));
     }
 
-    /** Move AGUARDANDO_APROVACAO -> APROVADA. 409 se o status atual nao for AGUARDANDO_APROVACAO. */
+    /** Move AWAITING_APPROVAL -> APPROVED. 409 se o status atual nao for AWAITING_APPROVAL. */
     @PostMapping("/{jobId}/approve")
-    public ResponseEntity<CandidaturaResponseDTO> approve(@PathVariable UUID jobId) {
+    public ResponseEntity<JobApplicationResponseDTO> approve(@PathVariable UUID jobId) {
         return ResponseEntity.status(HttpStatus.OK).body(applicationService.approve(jobId));
     }
 
-    /** Move qualquer status atual -> DESCARTADA, sem precondicao. */
+    /** Move qualquer status atual -> DISCARDED, sem precondicao. */
     @PostMapping("/{jobId}/discard")
-    public ResponseEntity<CandidaturaResponseDTO> discard(@PathVariable UUID jobId) {
+    public ResponseEntity<JobApplicationResponseDTO> discard(@PathVariable UUID jobId) {
         return ResponseEntity.status(HttpStatus.OK).body(applicationService.discard(jobId));
     }
 
@@ -76,19 +76,19 @@ public class ApplicationController {
         return ResponseEntity.status(HttpStatus.OK).body(applicationService.approveBatch(request));
     }
 
-    /** Lista as Candidaturas paginadas; com ?status=X, filtra por esse status. */
+    /** Lista as JobApplications paginadas; com ?status=X, filtra por esse status. */
     @GetMapping
-    public ResponseEntity<Page<CandidaturaResponseDTO>> findAll(
-            @RequestParam(required = false) CandidaturaStatus status,
+    public ResponseEntity<Page<JobApplicationResponseDTO>> findAll(
+            @RequestParam(required = false) JobApplicationStatus status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
-            @RequestParam(defaultValue = "CREATED_AT") CandidaturaSortField sortBy,
+            @RequestParam(defaultValue = "CREATED_AT") JobApplicationSortField sortBy,
             @RequestParam(defaultValue = "DESC") Sort.Direction direction) {
-        CandidaturaSearchParamsDTO params = new CandidaturaSearchParamsDTO(status, page, size, sortBy, direction);
+        JobApplicationSearchParamsDTO params = new JobApplicationSearchParamsDTO(status, page, size, sortBy, direction);
         return ResponseEntity.status(HttpStatus.OK).body(applicationService.findAll(params));
     }
 
-    /** Gera e devolve o .docx do curriculo. Disponivel em qualquer status da Candidatura. */
+    /** Gera e devolve o .docx do curriculo. Disponivel em qualquer status da JobApplication. */
     @GetMapping("/{jobId}/resume.docx")
     public ResponseEntity<byte[]> resumeDocx(@PathVariable UUID jobId) {
         return docxResponse(applicationService.resumeDocx(jobId));

@@ -1,9 +1,9 @@
 package com.job_apply_ai_be.job_apply_ai.application.mapper;
 
-import com.job_apply_ai_be.job_apply_ai.application.dto.CandidaturaResponseDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.CoverLetterContentDTO;
+import com.job_apply_ai_be.job_apply_ai.application.dto.JobApplicationResponseDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.ResumeContentDTO;
-import com.job_apply_ai_be.job_apply_ai.application.entities.Candidatura;
+import com.job_apply_ai_be.job_apply_ai.application.entities.JobApplication;
 import com.job_apply_ai_be.job_apply_ai.common.exceptions.AiGenerationException;
 import org.mapstruct.AfterMapping;
 import org.mapstruct.Mapper;
@@ -21,18 +21,18 @@ public interface IApplicationMapper {
     @Mapping(target = "jobId", source = "job.id")
     @Mapping(target = "resumeContent", ignore = true)
     @Mapping(target = "coverLetterContent", ignore = true)
-    CandidaturaResponseDTO toResponse(Candidatura candidatura);
+    JobApplicationResponseDTO toResponse(JobApplication jobApplication);
 
     @AfterMapping
-    default void parseResumeContent(Candidatura candidatura, @MappingTarget CandidaturaResponseDTO response) {
-        response.setResumeContent(deserialize(candidatura.getResumeContent()));
+    default void parseResumeContent(JobApplication jobApplication, @MappingTarget JobApplicationResponseDTO response) {
+        response.setResumeContent(deserialize(jobApplication.getResumeContent()));
     }
 
     // coverLetterContent e null ate a 1a geracao da carta (SPEC 07) — so faz o parse quando ja tem conteudo salvo.
     @AfterMapping
-    default void parseCoverLetterContent(Candidatura candidatura, @MappingTarget CandidaturaResponseDTO response) {
-        if (candidatura.getCoverLetterContent() != null) {
-            response.setCoverLetterContent(deserializeCoverLetter(candidatura.getCoverLetterContent()));
+    default void parseCoverLetterContent(JobApplication jobApplication, @MappingTarget JobApplicationResponseDTO response) {
+        if (jobApplication.getCoverLetterContent() != null) {
+            response.setCoverLetterContent(deserializeCoverLetter(jobApplication.getCoverLetterContent()));
         }
     }
 

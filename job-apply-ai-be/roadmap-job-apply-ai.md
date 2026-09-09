@@ -12,7 +12,7 @@ Ferramenta pessoal de automação de candidaturas, single-user, sem uso comercia
 | Currículo | Reescrito por vaga, seguindo checklist de ATS (ver abaixo) |
 | Fluxo | Coleta → Match/Score → Geração → Fila de aprovação → Envio em lote → Tracking |
 | Aprovação | Sempre com prévia — nunca envia sem revisão manual |
-| Status da candidatura | `coletada` → `gerada` → `aguardando_aprovacao` → `aprovada` → `enviada` → `respondida` (ou `descartada` a qualquer momento) |
+| Status da candidatura | `COLLECTED` → `GENERATED` → `AWAITING_APPROVAL` → `APPROVED` → `SENT` → `RESPONDED` (ou `DISCARDED` a qualquer momento) — nomes em inglês desde a SPEC 08 |
 
 ### Checklist de ATS (validação do currículo gerado)
 - Layout de coluna única, sem tabelas ou caixas de texto
