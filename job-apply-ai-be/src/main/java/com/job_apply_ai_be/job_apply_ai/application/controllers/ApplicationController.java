@@ -27,6 +27,12 @@ public class ApplicationController {
         return ResponseEntity.status(HttpStatus.OK).body(applicationService.generate(jobId));
     }
 
+    /** Gera a carta de apresentacao pra essa vaga; se ja existir, sobrescreve. 404 se o curriculo ainda nao foi gerado. */
+    @PostMapping("/{jobId}/generate-cover-letter")
+    public ResponseEntity<CandidaturaResponseDTO> generateCoverLetter(@PathVariable UUID jobId) {
+        return ResponseEntity.status(HttpStatus.OK).body(applicationService.generateCoverLetter(jobId));
+    }
+
     @GetMapping("/{jobId}")
     public ResponseEntity<CandidaturaResponseDTO> findByJobId(@PathVariable UUID jobId) {
         return ResponseEntity.status(HttpStatus.OK).body(applicationService.findByJobId(jobId));

@@ -44,6 +44,10 @@ public class Candidatura {
     @Column(name = "resume_content", columnDefinition = "TEXT", nullable = false)
     private String resumeContent;
 
+    /** JSON serializado de CoverLetterContentDTO (SPEC 07) — null ate a 1a geracao da carta. */
+    @Column(name = "cover_letter_content", columnDefinition = "TEXT")
+    private String coverLetterContent;
+
     @ElementCollection
     @CollectionTable(
             name = "candidatura_ats_warning",
