@@ -1,7 +1,11 @@
 package com.job_apply_ai_be.job_apply_ai.application.services.impl;
 
+import com.job_apply_ai_be.job_apply_ai.application.dto.ApproveBatchRequestDTO;
+import com.job_apply_ai_be.job_apply_ai.application.dto.BatchApprovalResultDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.CandidaturaResponseDTO;
+import com.job_apply_ai_be.job_apply_ai.application.entities.CandidaturaStatus;
 
+import java.util.List;
 import java.util.UUID;
 
 public interface IApplicationImpl {
@@ -14,4 +18,19 @@ public interface IApplicationImpl {
 
     /** 404 se a vaga ainda nao tem Candidatura gerada. */
     CandidaturaResponseDTO findByJobId(UUID jobId);
+
+    /** Move GERADA -> AGUARDANDO_APROVACAO. 404 sem Candidatura, 409 se o status atual nao for GERADA. */
+    CandidaturaResponseDTO submit(UUID jobId);
+
+    /** Move AGUARDANDO_APROVACAO -> APROVADA. 404 sem Candidatura, 409 se o status atual nao for AGUARDANDO_APROVACAO. */
+    CandidaturaResponseDTO approve(UUID jobId);
+
+    /** Move qualquer status atual -> DESCARTADA, sem checar precondicao. 404 sem Candidatura. */
+    CandidaturaResponseDTO discard(UUID jobId);
+
+    /** Tenta aprovar cada jobId da lista; best-effort, um item invalido nao aborta os demais. */
+    BatchApprovalResultDTO approveBatch(ApproveBatchRequestDTO request);
+
+    /** Lista todas as Candidaturas; status == null devolve todas, senao filtra por esse status. */
+    List<CandidaturaResponseDTO> findAll(CandidaturaStatus status);
 }

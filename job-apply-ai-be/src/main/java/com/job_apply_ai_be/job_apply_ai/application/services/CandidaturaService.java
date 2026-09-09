@@ -1,5 +1,8 @@
 package com.job_apply_ai_be.job_apply_ai.application.services;
 
+import com.job_apply_ai_be.job_apply_ai.application.dto.ApproveBatchRequestDTO;
+import com.job_apply_ai_be.job_apply_ai.application.dto.BatchApprovalErrorDTO;
+import com.job_apply_ai_be.job_apply_ai.application.dto.BatchApprovalResultDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.CandidaturaResponseDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.CoverLetterContentDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.ResumeContentDTO;
@@ -11,6 +14,8 @@ import com.job_apply_ai_be.job_apply_ai.application.services.impl.IApplicationIm
 import com.job_apply_ai_be.job_apply_ai.application.services.impl.ICoverLetterGenerationImpl;
 import com.job_apply_ai_be.job_apply_ai.application.services.impl.IResumeGenerationImpl;
 import com.job_apply_ai_be.job_apply_ai.common.exceptions.AiGenerationException;
+import com.job_apply_ai_be.job_apply_ai.common.exceptions.ApiException;
+import com.job_apply_ai_be.job_apply_ai.common.exceptions.InvalidStatusTransitionException;
 import com.job_apply_ai_be.job_apply_ai.common.exceptions.NotFoundResourceException;
 import com.job_apply_ai_be.job_apply_ai.job.entities.Job;
 import com.job_apply_ai_be.job_apply_ai.job.repositories.JobRepository;
@@ -22,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -83,13 +89,86 @@ public class CandidaturaService implements IApplicationImpl {
     }
 
     @Override
+    @Transactional
+    public CandidaturaResponseDTO submit(UUID jobId) {
+        Candidatura candidatura = findCandidaturaOrThrow(jobId);
+        if (candidatura.getStatus() != CandidaturaStatus.GERADA) {
+            throw new InvalidStatusTransitionException(
+                    "Cannot submit Candidatura for job '" + jobId + "' from status " + candidatura.getStatus()
+            );
+        }
+        candidatura.setStatus(CandidaturaStatus.AGUARDANDO_APROVACAO);
+        return applicationMapper.toResponse(candidaturaRepository.saveAndFlush(candidatura));
+    }
+
+    @Override
+    @Transactional
+    public CandidaturaResponseDTO approve(UUID jobId) {
+        return applicationMapper.toResponse(approveInternal(jobId));
+    }
+
+    // Sem @Transactional proprio: chamado tanto por approve() (que ja tem sua propria
+    // transacao) quanto por approveBatch, que precisa capturar a excecao por item sem
+    // deixar escapar do proxy — self-invocation faria o @Transactional daqui nao valer
+    // dentro do loop do approveBatch de qualquer forma (limitacao conhecida do Spring AOP).
+    private Candidatura approveInternal(UUID jobId) {
+        Candidatura candidatura = findCandidaturaOrThrow(jobId);
+        if (candidatura.getStatus() != CandidaturaStatus.AGUARDANDO_APROVACAO) {
+            throw new InvalidStatusTransitionException(
+                    "Cannot approve Candidatura for job '" + jobId + "' from status " + candidatura.getStatus()
+            );
+        }
+        candidatura.setStatus(CandidaturaStatus.APROVADA);
+        return candidaturaRepository.saveAndFlush(candidatura);
+    }
+
+    @Override
+    @Transactional
+    public BatchApprovalResultDTO approveBatch(ApproveBatchRequestDTO request) {
+        List<UUID> approved = new ArrayList<>();
+        List<BatchApprovalErrorDTO> failed = new ArrayList<>();
+
+        for (UUID jobId : request.jobIds()) {
+            try {
+                approveInternal(jobId);
+                approved.add(jobId);
+            } catch (ApiException ex) {
+                failed.add(new BatchApprovalErrorDTO(jobId, ex.getMessage()));
+            }
+        }
+
+        return new BatchApprovalResultDTO(approved, failed);
+    }
+
+    @Override
+    @Transactional
+    public CandidaturaResponseDTO discard(UUID jobId) {
+        // Sem checagem de status atual: "descartada a qualquer momento" e regra de negocio do roadmap.
+        Candidatura candidatura = findCandidaturaOrThrow(jobId);
+        candidatura.setStatus(CandidaturaStatus.DESCARTADA);
+        return applicationMapper.toResponse(candidaturaRepository.saveAndFlush(candidatura));
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public CandidaturaResponseDTO findByJobId(UUID jobId) {
-        Candidatura candidatura = candidaturaRepository.findByJobId(jobId)
+        return applicationMapper.toResponse(findCandidaturaOrThrow(jobId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CandidaturaResponseDTO> findAll(CandidaturaStatus status) {
+        List<Candidatura> candidaturas = status == null
+                ? candidaturaRepository.findAll()
+                : candidaturaRepository.findByStatus(status);
+        return candidaturas.stream().map(applicationMapper::toResponse).toList();
+    }
+
+    private Candidatura findCandidaturaOrThrow(UUID jobId) {
+        return candidaturaRepository.findByJobId(jobId)
                 .orElseThrow(() -> new NotFoundResourceException(
                         "Candidatura for job '" + jobId + "' not found"
                 ));
-        return applicationMapper.toResponse(candidatura);
     }
 
     private String serialize(ResumeContentDTO content) {
