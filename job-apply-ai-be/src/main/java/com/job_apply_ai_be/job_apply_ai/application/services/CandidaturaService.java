@@ -4,6 +4,8 @@ import com.job_apply_ai_be.job_apply_ai.application.dto.ApproveBatchRequestDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.BatchApprovalErrorDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.BatchApprovalResultDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.CandidaturaResponseDTO;
+import com.job_apply_ai_be.job_apply_ai.application.dto.CandidaturaSearchParamsDTO;
+import com.job_apply_ai_be.job_apply_ai.application.dto.CandidaturaSortField;
 import com.job_apply_ai_be.job_apply_ai.application.dto.CoverLetterContentDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.DocxFileDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.ResumeContentDTO;
@@ -25,6 +27,10 @@ import com.job_apply_ai_be.job_apply_ai.job.repositories.JobRepository;
 import com.job_apply_ai_be.job_apply_ai.profile.entities.Profile;
 import com.job_apply_ai_be.job_apply_ai.profile.repositories.ProfileRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.JacksonException;
@@ -162,11 +168,25 @@ public class CandidaturaService implements IApplicationImpl {
 
     @Override
     @Transactional(readOnly = true)
-    public List<CandidaturaResponseDTO> findAll(CandidaturaStatus status) {
-        List<Candidatura> candidaturas = status == null
-                ? candidaturaRepository.findAll()
-                : candidaturaRepository.findByStatus(status);
-        return candidaturas.stream().map(applicationMapper::toResponse).toList();
+    public Page<CandidaturaResponseDTO> findAll(CandidaturaSearchParamsDTO params) {
+        int page = Math.max(0, params.page());
+        int size = Math.min(Math.max(1, params.size()), 100);
+        Sort sort = Sort.by(params.direction(), sortProperty(params.sortBy()));
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        Page<Candidatura> candidaturas = params.status() == null
+                ? candidaturaRepository.findAll(pageable)
+                : candidaturaRepository.findByStatus(params.status(), pageable);
+
+        return candidaturas.map(applicationMapper::toResponse);
+    }
+
+    private String sortProperty(CandidaturaSortField sortBy) {
+        return switch (sortBy) {
+            case CREATED_AT -> "createdAt";
+            case UPDATED_AT -> "updatedAt";
+            case STATUS -> "status";
+        };
     }
 
     @Override

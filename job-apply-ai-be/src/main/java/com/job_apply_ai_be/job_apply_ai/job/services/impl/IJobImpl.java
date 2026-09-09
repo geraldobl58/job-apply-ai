@@ -2,10 +2,11 @@ package com.job_apply_ai_be.job_apply_ai.job.services.impl;
 
 import com.job_apply_ai_be.job_apply_ai.job.dto.JobRequestDTO;
 import com.job_apply_ai_be.job_apply_ai.job.dto.JobResponseDTO;
+import com.job_apply_ai_be.job_apply_ai.job.dto.JobSearchParamsDTO;
 import com.job_apply_ai_be.job_apply_ai.job.dto.MatchResultDTO;
 import com.job_apply_ai_be.job_apply_ai.job.dto.RegionReprocessResultDTO;
+import org.springframework.data.domain.Page;
 
-import java.util.List;
 import java.util.UUID;
 
 public interface IJobImpl {
@@ -13,11 +14,11 @@ public interface IJobImpl {
 
     /**
      * minScore ausente usa o limiar atual do MatchRule; presente, usa o valor informado.
-     * remoteOnly=true so retorna vagas com remoteEligibleLatam = true.
+     * remoteOnly=true so retorna vagas com remoteEligibleLatam = true. saved=true substitui
+     * o antigo endpoint /saved (SPEC 11).
      */
-    List<JobResponseDTO> findAll(Integer minScore, Boolean remoteOnly);
+    Page<JobResponseDTO> findAll(JobSearchParamsDTO params);
     JobResponseDTO findById(UUID id);
-    List<JobResponseDTO> findSaved();
     JobResponseDTO update(UUID id, JobRequestDTO request);
     JobResponseDTO toggleSaved(UUID id);
     void delete(UUID id);

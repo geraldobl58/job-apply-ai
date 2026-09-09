@@ -3,10 +3,10 @@ package com.job_apply_ai_be.job_apply_ai.application.services.impl;
 import com.job_apply_ai_be.job_apply_ai.application.dto.ApproveBatchRequestDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.BatchApprovalResultDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.CandidaturaResponseDTO;
+import com.job_apply_ai_be.job_apply_ai.application.dto.CandidaturaSearchParamsDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.DocxFileDTO;
-import com.job_apply_ai_be.job_apply_ai.application.entities.CandidaturaStatus;
+import org.springframework.data.domain.Page;
 
-import java.util.List;
 import java.util.UUID;
 
 public interface IApplicationImpl {
@@ -32,8 +32,8 @@ public interface IApplicationImpl {
     /** Tenta aprovar cada jobId da lista; best-effort, um item invalido nao aborta os demais. */
     BatchApprovalResultDTO approveBatch(ApproveBatchRequestDTO request);
 
-    /** Lista todas as Candidaturas; status == null devolve todas, senao filtra por esse status. */
-    List<CandidaturaResponseDTO> findAll(CandidaturaStatus status);
+    /** Lista as Candidaturas paginadas; status == null devolve todas, senao filtra por esse status. */
+    Page<CandidaturaResponseDTO> findAll(CandidaturaSearchParamsDTO params);
 
     /** Gera o .docx do curriculo. 404 sem Candidatura. */
     DocxFileDTO resumeDocx(UUID jobId);
