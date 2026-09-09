@@ -13,6 +13,7 @@ public class CandidaturaResponseDTO {
     private UUID jobId;
     private CandidaturaStatus status;
     private ResumeContentDTO resumeContent;
+    private CoverLetterContentDTO coverLetterContent;
     private List<String> atsWarnings;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

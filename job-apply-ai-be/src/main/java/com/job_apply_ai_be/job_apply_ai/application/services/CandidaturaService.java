@@ -1,12 +1,14 @@
 package com.job_apply_ai_be.job_apply_ai.application.services;
 
 import com.job_apply_ai_be.job_apply_ai.application.dto.CandidaturaResponseDTO;
+import com.job_apply_ai_be.job_apply_ai.application.dto.CoverLetterContentDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.ResumeContentDTO;
 import com.job_apply_ai_be.job_apply_ai.application.entities.Candidatura;
 import com.job_apply_ai_be.job_apply_ai.application.entities.CandidaturaStatus;
 import com.job_apply_ai_be.job_apply_ai.application.mapper.IApplicationMapper;
 import com.job_apply_ai_be.job_apply_ai.application.repositories.CandidaturaRepository;
 import com.job_apply_ai_be.job_apply_ai.application.services.impl.IApplicationImpl;
+import com.job_apply_ai_be.job_apply_ai.application.services.impl.ICoverLetterGenerationImpl;
 import com.job_apply_ai_be.job_apply_ai.application.services.impl.IResumeGenerationImpl;
 import com.job_apply_ai_be.job_apply_ai.common.exceptions.AiGenerationException;
 import com.job_apply_ai_be.job_apply_ai.common.exceptions.NotFoundResourceException;
@@ -30,6 +32,7 @@ public class CandidaturaService implements IApplicationImpl {
     private final JobRepository jobRepository;
     private final ProfileRepository profileRepository;
     private final IResumeGenerationImpl resumeGenerationService;
+    private final ICoverLetterGenerationImpl coverLetterGenerationService;
     private final IApplicationMapper applicationMapper;
     private final ObjectMapper objectMapper;
 
@@ -61,6 +64,25 @@ public class CandidaturaService implements IApplicationImpl {
     }
 
     @Override
+    @Transactional
+    public CandidaturaResponseDTO generateCoverLetter(UUID jobId) {
+        Candidatura candidatura = candidaturaRepository.findByJobId(jobId)
+                .orElseThrow(() -> new NotFoundResourceException(
+                        "Candidatura for job '" + jobId + "' not found — gere o curriculo antes da carta"
+                ));
+
+        Profile profile = profileRepository.findAll().stream().findFirst()
+                .orElseThrow(() -> new NotFoundResourceException(
+                        "No Profile found — cadastre um perfil antes de gerar uma carta de apresentacao"
+                ));
+
+        CoverLetterContentDTO content = coverLetterGenerationService.generate(profile, candidatura.getJob());
+        candidatura.setCoverLetterContent(serialize(content));
+
+        return applicationMapper.toResponse(candidaturaRepository.saveAndFlush(candidatura));
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public CandidaturaResponseDTO findByJobId(UUID jobId) {
         Candidatura candidatura = candidaturaRepository.findByJobId(jobId)
@@ -75,6 +97,14 @@ public class CandidaturaService implements IApplicationImpl {
             return objectMapper.writeValueAsString(content);
         } catch (JacksonException ex) {
             throw new AiGenerationException("Falha ao serializar o curriculo gerado: " + ex.getMessage());
+        }
+    }
+
+    private String serialize(CoverLetterContentDTO content) {
+        try {
+            return objectMapper.writeValueAsString(content);
+        } catch (JacksonException ex) {
+            throw new AiGenerationException("Falha ao serializar a carta de apresentacao gerada: " + ex.getMessage());
         }
     }
 }
