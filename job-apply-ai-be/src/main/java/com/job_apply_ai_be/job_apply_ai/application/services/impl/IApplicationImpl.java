@@ -3,6 +3,7 @@ package com.job_apply_ai_be.job_apply_ai.application.services.impl;
 import com.job_apply_ai_be.job_apply_ai.application.dto.ApproveBatchRequestDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.BatchApprovalResultDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.CandidaturaResponseDTO;
+import com.job_apply_ai_be.job_apply_ai.application.dto.DocxFileDTO;
 import com.job_apply_ai_be.job_apply_ai.application.entities.CandidaturaStatus;
 
 import java.util.List;
@@ -33,4 +34,10 @@ public interface IApplicationImpl {
 
     /** Lista todas as Candidaturas; status == null devolve todas, senao filtra por esse status. */
     List<CandidaturaResponseDTO> findAll(CandidaturaStatus status);
+
+    /** Gera o .docx do curriculo. 404 sem Candidatura. */
+    DocxFileDTO resumeDocx(UUID jobId);
+
+    /** Gera o .docx da carta de apresentacao. 404 sem Candidatura ou se a carta ainda nao foi gerada. */
+    DocxFileDTO coverLetterDocx(UUID jobId);
 }
