@@ -3,16 +3,16 @@ package com.job_apply_ai_be.job_apply_ai.application.services;
 import com.job_apply_ai_be.job_apply_ai.application.dto.ApproveBatchRequestDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.BatchApprovalErrorDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.BatchApprovalResultDTO;
-import com.job_apply_ai_be.job_apply_ai.application.dto.CandidaturaResponseDTO;
-import com.job_apply_ai_be.job_apply_ai.application.dto.CandidaturaSearchParamsDTO;
-import com.job_apply_ai_be.job_apply_ai.application.dto.CandidaturaSortField;
 import com.job_apply_ai_be.job_apply_ai.application.dto.CoverLetterContentDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.DocxFileDTO;
+import com.job_apply_ai_be.job_apply_ai.application.dto.JobApplicationResponseDTO;
+import com.job_apply_ai_be.job_apply_ai.application.dto.JobApplicationSearchParamsDTO;
+import com.job_apply_ai_be.job_apply_ai.application.dto.JobApplicationSortField;
 import com.job_apply_ai_be.job_apply_ai.application.dto.ResumeContentDTO;
-import com.job_apply_ai_be.job_apply_ai.application.entities.Candidatura;
-import com.job_apply_ai_be.job_apply_ai.application.entities.CandidaturaStatus;
+import com.job_apply_ai_be.job_apply_ai.application.entities.JobApplication;
+import com.job_apply_ai_be.job_apply_ai.application.entities.JobApplicationStatus;
 import com.job_apply_ai_be.job_apply_ai.application.mapper.IApplicationMapper;
-import com.job_apply_ai_be.job_apply_ai.application.repositories.CandidaturaRepository;
+import com.job_apply_ai_be.job_apply_ai.application.repositories.JobApplicationRepository;
 import com.job_apply_ai_be.job_apply_ai.application.services.impl.IApplicationImpl;
 import com.job_apply_ai_be.job_apply_ai.application.services.impl.ICoverLetterDocxImpl;
 import com.job_apply_ai_be.job_apply_ai.application.services.impl.ICoverLetterGenerationImpl;
@@ -42,8 +42,8 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-public class CandidaturaService implements IApplicationImpl {
-    private final CandidaturaRepository candidaturaRepository;
+public class JobApplicationService implements IApplicationImpl {
+    private final JobApplicationRepository jobApplicationRepository;
     private final JobRepository jobRepository;
     private final ProfileRepository profileRepository;
     private final IResumeGenerationImpl resumeGenerationService;
@@ -55,7 +55,7 @@ public class CandidaturaService implements IApplicationImpl {
 
     @Override
     @Transactional
-    public CandidaturaResponseDTO generate(UUID jobId) {
+    public JobApplicationResponseDTO generate(UUID jobId) {
         Job job = jobRepository.findById(jobId)
                 .orElseThrow(() -> new NotFoundResourceException("Job with id '" + jobId + "' not found"));
 
@@ -67,25 +67,25 @@ public class CandidaturaService implements IApplicationImpl {
         ResumeContentDTO content = resumeGenerationService.generate(profile, job);
         List<String> warnings = AtsChecklistValidator.validate(content, job, profile);
 
-        // orElseGet: mesma Candidatura se a vaga ja tinha uma (regenera), nova se nao tinha.
-        Candidatura candidatura = candidaturaRepository.findByJobId(jobId).orElseGet(Candidatura::new);
-        candidatura.setJob(job);
-        candidatura.setStatus(CandidaturaStatus.GERADA);
-        candidatura.setResumeContent(serialize(content));
+        // orElseGet: mesma JobApplication se a vaga ja tinha uma (regenera), nova se nao tinha.
+        JobApplication jobApplication = jobApplicationRepository.findByJobId(jobId).orElseGet(JobApplication::new);
+        jobApplication.setJob(job);
+        jobApplication.setStatus(JobApplicationStatus.GENERATED);
+        jobApplication.setResumeContent(serialize(content));
 
         // @ElementCollection: clear + addAll, nunca trocar a instancia da lista (mesmo padrao do Profile.skills).
-        candidatura.getAtsWarnings().clear();
-        candidatura.getAtsWarnings().addAll(warnings);
+        jobApplication.getAtsWarnings().clear();
+        jobApplication.getAtsWarnings().addAll(warnings);
 
-        return applicationMapper.toResponse(candidaturaRepository.saveAndFlush(candidatura));
+        return applicationMapper.toResponse(jobApplicationRepository.saveAndFlush(jobApplication));
     }
 
     @Override
     @Transactional
-    public CandidaturaResponseDTO generateCoverLetter(UUID jobId) {
-        Candidatura candidatura = candidaturaRepository.findByJobId(jobId)
+    public JobApplicationResponseDTO generateCoverLetter(UUID jobId) {
+        JobApplication jobApplication = jobApplicationRepository.findByJobId(jobId)
                 .orElseThrow(() -> new NotFoundResourceException(
-                        "Candidatura for job '" + jobId + "' not found — gere o curriculo antes da carta"
+                        "JobApplication for job '" + jobId + "' not found — gere o curriculo antes da carta"
                 ));
 
         Profile profile = profileRepository.findAll().stream().findFirst()
@@ -93,28 +93,28 @@ public class CandidaturaService implements IApplicationImpl {
                         "No Profile found — cadastre um perfil antes de gerar uma carta de apresentacao"
                 ));
 
-        CoverLetterContentDTO content = coverLetterGenerationService.generate(profile, candidatura.getJob());
-        candidatura.setCoverLetterContent(serialize(content));
+        CoverLetterContentDTO content = coverLetterGenerationService.generate(profile, jobApplication.getJob());
+        jobApplication.setCoverLetterContent(serialize(content));
 
-        return applicationMapper.toResponse(candidaturaRepository.saveAndFlush(candidatura));
+        return applicationMapper.toResponse(jobApplicationRepository.saveAndFlush(jobApplication));
     }
 
     @Override
     @Transactional
-    public CandidaturaResponseDTO submit(UUID jobId) {
-        Candidatura candidatura = findCandidaturaOrThrow(jobId);
-        if (candidatura.getStatus() != CandidaturaStatus.GERADA) {
+    public JobApplicationResponseDTO submit(UUID jobId) {
+        JobApplication jobApplication = findJobApplicationOrThrow(jobId);
+        if (jobApplication.getStatus() != JobApplicationStatus.GENERATED) {
             throw new InvalidStatusTransitionException(
-                    "Cannot submit Candidatura for job '" + jobId + "' from status " + candidatura.getStatus()
+                    "Cannot submit JobApplication for job '" + jobId + "' from status " + jobApplication.getStatus()
             );
         }
-        candidatura.setStatus(CandidaturaStatus.AGUARDANDO_APROVACAO);
-        return applicationMapper.toResponse(candidaturaRepository.saveAndFlush(candidatura));
+        jobApplication.setStatus(JobApplicationStatus.AWAITING_APPROVAL);
+        return applicationMapper.toResponse(jobApplicationRepository.saveAndFlush(jobApplication));
     }
 
     @Override
     @Transactional
-    public CandidaturaResponseDTO approve(UUID jobId) {
+    public JobApplicationResponseDTO approve(UUID jobId) {
         return applicationMapper.toResponse(approveInternal(jobId));
     }
 
@@ -122,15 +122,15 @@ public class CandidaturaService implements IApplicationImpl {
     // transacao) quanto por approveBatch, que precisa capturar a excecao por item sem
     // deixar escapar do proxy — self-invocation faria o @Transactional daqui nao valer
     // dentro do loop do approveBatch de qualquer forma (limitacao conhecida do Spring AOP).
-    private Candidatura approveInternal(UUID jobId) {
-        Candidatura candidatura = findCandidaturaOrThrow(jobId);
-        if (candidatura.getStatus() != CandidaturaStatus.AGUARDANDO_APROVACAO) {
+    private JobApplication approveInternal(UUID jobId) {
+        JobApplication jobApplication = findJobApplicationOrThrow(jobId);
+        if (jobApplication.getStatus() != JobApplicationStatus.AWAITING_APPROVAL) {
             throw new InvalidStatusTransitionException(
-                    "Cannot approve Candidatura for job '" + jobId + "' from status " + candidatura.getStatus()
+                    "Cannot approve JobApplication for job '" + jobId + "' from status " + jobApplication.getStatus()
             );
         }
-        candidatura.setStatus(CandidaturaStatus.APROVADA);
-        return candidaturaRepository.saveAndFlush(candidatura);
+        jobApplication.setStatus(JobApplicationStatus.APPROVED);
+        return jobApplicationRepository.saveAndFlush(jobApplication);
     }
 
     @Override
@@ -153,35 +153,35 @@ public class CandidaturaService implements IApplicationImpl {
 
     @Override
     @Transactional
-    public CandidaturaResponseDTO discard(UUID jobId) {
+    public JobApplicationResponseDTO discard(UUID jobId) {
         // Sem checagem de status atual: "descartada a qualquer momento" e regra de negocio do roadmap.
-        Candidatura candidatura = findCandidaturaOrThrow(jobId);
-        candidatura.setStatus(CandidaturaStatus.DESCARTADA);
-        return applicationMapper.toResponse(candidaturaRepository.saveAndFlush(candidatura));
+        JobApplication jobApplication = findJobApplicationOrThrow(jobId);
+        jobApplication.setStatus(JobApplicationStatus.DISCARDED);
+        return applicationMapper.toResponse(jobApplicationRepository.saveAndFlush(jobApplication));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public CandidaturaResponseDTO findByJobId(UUID jobId) {
-        return applicationMapper.toResponse(findCandidaturaOrThrow(jobId));
+    public JobApplicationResponseDTO findByJobId(UUID jobId) {
+        return applicationMapper.toResponse(findJobApplicationOrThrow(jobId));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Page<CandidaturaResponseDTO> findAll(CandidaturaSearchParamsDTO params) {
+    public Page<JobApplicationResponseDTO> findAll(JobApplicationSearchParamsDTO params) {
         int page = Math.max(0, params.page());
         int size = Math.min(Math.max(1, params.size()), 100);
         Sort sort = Sort.by(params.direction(), sortProperty(params.sortBy()));
         Pageable pageable = PageRequest.of(page, size, sort);
 
-        Page<Candidatura> candidaturas = params.status() == null
-                ? candidaturaRepository.findAll(pageable)
-                : candidaturaRepository.findByStatus(params.status(), pageable);
+        Page<JobApplication> jobApplications = params.status() == null
+                ? jobApplicationRepository.findAll(pageable)
+                : jobApplicationRepository.findByStatus(params.status(), pageable);
 
-        return candidaturas.map(applicationMapper::toResponse);
+        return jobApplications.map(applicationMapper::toResponse);
     }
 
-    private String sortProperty(CandidaturaSortField sortBy) {
+    private String sortProperty(JobApplicationSortField sortBy) {
         return switch (sortBy) {
             case CREATED_AT -> "createdAt";
             case UPDATED_AT -> "updatedAt";
@@ -192,36 +192,36 @@ public class CandidaturaService implements IApplicationImpl {
     @Override
     @Transactional(readOnly = true)
     public DocxFileDTO resumeDocx(UUID jobId) {
-        Candidatura candidatura = findCandidaturaOrThrow(jobId);
+        JobApplication jobApplication = findJobApplicationOrThrow(jobId);
         Profile profile = findProfileOrThrow();
-        ResumeContentDTO content = deserializeResume(candidatura.getResumeContent());
+        ResumeContentDTO content = deserializeResume(jobApplication.getResumeContent());
 
-        byte[] docx = resumeDocxService.render(content, profile, candidatura.getJob());
-        String filename = FilenameSanitizer.forResume(profile, candidatura.getJob());
+        byte[] docx = resumeDocxService.render(content, profile, jobApplication.getJob());
+        String filename = FilenameSanitizer.forResume(profile, jobApplication.getJob());
         return new DocxFileDTO(filename, docx);
     }
 
     @Override
     @Transactional(readOnly = true)
     public DocxFileDTO coverLetterDocx(UUID jobId) {
-        Candidatura candidatura = findCandidaturaOrThrow(jobId);
-        if (candidatura.getCoverLetterContent() == null) {
+        JobApplication jobApplication = findJobApplicationOrThrow(jobId);
+        if (jobApplication.getCoverLetterContent() == null) {
             throw new NotFoundResourceException(
                     "Cover letter for job '" + jobId + "' not found — gere a carta antes de exportar"
             );
         }
         Profile profile = findProfileOrThrow();
-        CoverLetterContentDTO content = deserializeCoverLetter(candidatura.getCoverLetterContent());
+        CoverLetterContentDTO content = deserializeCoverLetter(jobApplication.getCoverLetterContent());
 
-        byte[] docx = coverLetterDocxService.render(content, profile, candidatura.getJob());
-        String filename = FilenameSanitizer.forCoverLetter(profile, candidatura.getJob());
+        byte[] docx = coverLetterDocxService.render(content, profile, jobApplication.getJob());
+        String filename = FilenameSanitizer.forCoverLetter(profile, jobApplication.getJob());
         return new DocxFileDTO(filename, docx);
     }
 
-    private Candidatura findCandidaturaOrThrow(UUID jobId) {
-        return candidaturaRepository.findByJobId(jobId)
+    private JobApplication findJobApplicationOrThrow(UUID jobId) {
+        return jobApplicationRepository.findByJobId(jobId)
                 .orElseThrow(() -> new NotFoundResourceException(
-                        "Candidatura for job '" + jobId + "' not found"
+                        "JobApplication for job '" + jobId + "' not found"
                 ));
     }
 

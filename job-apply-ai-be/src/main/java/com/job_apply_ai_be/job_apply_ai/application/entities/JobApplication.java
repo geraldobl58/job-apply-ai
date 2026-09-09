@@ -14,10 +14,10 @@ import java.util.UUID;
 
 @Entity
 @Table(
-        name = "candidatura",
+        name = "job_application",
         uniqueConstraints = {
                 // 1 curriculo vigente por vaga — regenerar sobrescreve, nao duplica.
-                @UniqueConstraint(name = "uk_candidatura_job", columnNames = "job_id")
+                @UniqueConstraint(name = "uk_job_application_job", columnNames = "job_id")
         }
 )
 @Getter
@@ -25,7 +25,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class Candidatura {
+public class JobApplication {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -38,7 +38,7 @@ public class Candidatura {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 30)
-    private CandidaturaStatus status;
+    private JobApplicationStatus status;
 
     /** JSON serializado de ResumeContentDTO — sem jsonb nativo, nao consultamos por dentro dele ainda. */
     @Column(name = "resume_content", columnDefinition = "TEXT", nullable = false)
@@ -50,8 +50,8 @@ public class Candidatura {
 
     @ElementCollection
     @CollectionTable(
-            name = "candidatura_ats_warning",
-            joinColumns = @JoinColumn(name = "candidatura_id")
+            name = "job_application_ats_warning",
+            joinColumns = @JoinColumn(name = "job_application_id")
     )
     @Column(name = "warning", nullable = false)
     @BatchSize(size = 20)
