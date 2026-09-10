@@ -42,6 +42,10 @@ export type PagedResponse<T> = {
   last: boolean;
 };
 
+export type MatchResult = {
+  updated: number;
+};
+
 export type ActionResult<T> =
   | { success: true; message: string; data: T }
   | { success: false; message: string };

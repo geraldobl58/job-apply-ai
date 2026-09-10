@@ -53,11 +53,18 @@ export function JobList({
         {jobs.map((job) => {
           const selected = job.id === selectedJobId;
           return (
-            <button
+            <div
               key={job.id}
-              type="button"
+              role="button"
+              tabIndex={0}
               onClick={() => onSelect(job)}
-              className={`flex items-center justify-between rounded-2xl border bg-card px-4 py-3.5 text-left transition-colors ${
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  onSelect(job);
+                }
+              }}
+              className={`flex cursor-pointer items-center justify-between rounded-2xl border bg-card px-4 py-3.5 text-left transition-colors ${
                 selected ? "border-primary" : "border-border hover:bg-accent/40"
               }`}
             >
@@ -92,7 +99,7 @@ export function JobList({
                   />
                 </Button>
               </div>
-            </button>
+            </div>
           );
         })}
       </div>

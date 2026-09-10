@@ -35,7 +35,7 @@ const AUTO_APPLY: NavLink[] = [
   { title: "Perfil", href: "/dashboard/profile", icon: <UserIcon size={16} /> },
   { title: "Pesquisar", href: "/dashboard/search", icon: <SearchIcon size={16} /> },
   { title: "Vagas Salvas", href: "/dashboard/saved-jobs", icon: <CalendarClockIcon size={16} /> },
-  { title: "Preferências", href: "/preferences", icon: <SettingsIcon size={16} /> },
+  { title: "Preferências", href: "/dashboard/preferences", icon: <SettingsIcon size={16} /> },
 ];
 
 const DOCUMENTS: NavLink[] = [
