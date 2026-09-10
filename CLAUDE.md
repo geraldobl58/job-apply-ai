@@ -18,7 +18,8 @@ This is a monorepo with two independently run apps, no shared tooling/workspace 
 ### Commands
 
 ```bash
-./mvnw spring-boot:run          # run the API (port 8081)
+./run.sh                        # run the API (port 8081) — sources .env first, then ./mvnw spring-boot:run
+./mvnw spring-boot:run           # same, but .env must already be exported in the shell (ANTHROPIC_API_KEY etc. come back empty otherwise — 401 from Claude)
 ./mvnw test                     # run all tests
 ./mvnw test -Dtest=ClassName    # run a single test class
 ./mvnw test -Dtest=ClassName#methodName   # run a single test method

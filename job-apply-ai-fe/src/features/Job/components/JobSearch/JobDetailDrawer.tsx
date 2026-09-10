@@ -36,7 +36,7 @@ export function JobDetailDrawer({
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange} direction="right">
-      <DrawerContent>
+      <DrawerContent className="data-[vaul-drawer-direction=right]:sm:max-w-2xl">
         <DrawerHeader>
           <DrawerTitle className="text-base">{job.title}</DrawerTitle>
           <DrawerDescription>
