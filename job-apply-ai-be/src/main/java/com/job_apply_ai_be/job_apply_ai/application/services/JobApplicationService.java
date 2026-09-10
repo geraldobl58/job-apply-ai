@@ -36,6 +36,7 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -157,6 +158,34 @@ public class JobApplicationService implements IApplicationImpl {
         // Sem checagem de status atual: "descartada a qualquer momento" e regra de negocio do roadmap.
         JobApplication jobApplication = findJobApplicationOrThrow(jobId);
         jobApplication.setStatus(JobApplicationStatus.DISCARDED);
+        return applicationMapper.toResponse(jobApplicationRepository.saveAndFlush(jobApplication));
+    }
+
+    @Override
+    @Transactional
+    public JobApplicationResponseDTO markSent(UUID jobId) {
+        JobApplication jobApplication = findJobApplicationOrThrow(jobId);
+        if (jobApplication.getStatus() != JobApplicationStatus.APPROVED) {
+            throw new InvalidStatusTransitionException(
+                    "Cannot mark JobApplication for job '" + jobId + "' as sent from status " + jobApplication.getStatus()
+            );
+        }
+        jobApplication.setStatus(JobApplicationStatus.SENT);
+        jobApplication.setSentAt(LocalDateTime.now());
+        return applicationMapper.toResponse(jobApplicationRepository.saveAndFlush(jobApplication));
+    }
+
+    @Override
+    @Transactional
+    public JobApplicationResponseDTO markResponded(UUID jobId) {
+        JobApplication jobApplication = findJobApplicationOrThrow(jobId);
+        if (jobApplication.getStatus() != JobApplicationStatus.SENT) {
+            throw new InvalidStatusTransitionException(
+                    "Cannot mark JobApplication for job '" + jobId + "' as responded from status " + jobApplication.getStatus()
+            );
+        }
+        jobApplication.setStatus(JobApplicationStatus.RESPONDED);
+        jobApplication.setRespondedAt(LocalDateTime.now());
         return applicationMapper.toResponse(jobApplicationRepository.saveAndFlush(jobApplication));
     }
 

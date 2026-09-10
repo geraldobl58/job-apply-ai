@@ -29,6 +29,12 @@ public interface IApplicationImpl {
     /** Move qualquer status atual -> DISCARDED, sem checar precondicao. 404 sem JobApplication. */
     JobApplicationResponseDTO discard(UUID jobId);
 
+    /** Move APPROVED -> SENT, preenche sentAt. 404 sem JobApplication, 409 se o status atual nao for APPROVED. */
+    JobApplicationResponseDTO markSent(UUID jobId);
+
+    /** Move SENT -> RESPONDED, preenche respondedAt. 404 sem JobApplication, 409 se o status atual nao for SENT. */
+    JobApplicationResponseDTO markResponded(UUID jobId);
+
     /** Tenta aprovar cada jobId da lista; best-effort, um item invalido nao aborta os demais. */
     BatchApprovalResultDTO approveBatch(ApproveBatchRequestDTO request);
 

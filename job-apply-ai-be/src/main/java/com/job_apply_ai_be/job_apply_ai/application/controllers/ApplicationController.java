@@ -70,6 +70,18 @@ public class ApplicationController {
         return ResponseEntity.status(HttpStatus.OK).body(applicationService.discard(jobId));
     }
 
+    /** Move APPROVED -> SENT, preenche sentAt. 409 se o status atual nao for APPROVED. */
+    @PostMapping("/{jobId}/mark-sent")
+    public ResponseEntity<JobApplicationResponseDTO> markSent(@PathVariable UUID jobId) {
+        return ResponseEntity.status(HttpStatus.OK).body(applicationService.markSent(jobId));
+    }
+
+    /** Move SENT -> RESPONDED, preenche respondedAt. 409 se o status atual nao for SENT. */
+    @PostMapping("/{jobId}/mark-responded")
+    public ResponseEntity<JobApplicationResponseDTO> markResponded(@PathVariable UUID jobId) {
+        return ResponseEntity.status(HttpStatus.OK).body(applicationService.markResponded(jobId));
+    }
+
     /** Tenta aprovar cada jobId da lista; best-effort, um item invalido nao aborta os demais. */
     @PostMapping("/approve-batch")
     public ResponseEntity<BatchApprovalResultDTO> approveBatch(@Valid @RequestBody ApproveBatchRequestDTO request) {
