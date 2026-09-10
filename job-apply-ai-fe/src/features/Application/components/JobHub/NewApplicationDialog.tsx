@@ -81,7 +81,7 @@ export function NewApplicationDialog({
               key={job.id}
               type="button"
               variant="ghost"
-              className="h-auto justify-start px-3 py-2.5"
+              className="h-auto w-full min-w-0 justify-start overflow-hidden px-3 py-2.5"
               disabled={generate.isPending}
               onClick={() => handlePick(job.id)}
             >
