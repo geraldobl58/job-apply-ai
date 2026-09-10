@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { Plus_Jakarta_Sans, Inter, Nunito_Sans } from "next/font/google";
+import { Inter, Space_Grotesk } from "next/font/google";
 
 import { QueryProvider } from "@/providers/query-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -9,9 +9,12 @@ import { cn } from "@/lib/utils";
 
 import "./globals.css";
 
-const nunitoSansHeading = Nunito_Sans({subsets:['latin'],variable:'--font-heading'});
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-heading",
+});
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'});
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
   title: "Job Apply AI",
@@ -24,12 +27,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn(
-              "h-full",
-              "antialiased",
-              "font-sans", inter.variable, nunitoSansHeading.variable)}
+      className={cn("h-full", "antialiased", "font-sans", inter.variable, spaceGrotesk.variable)}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="h-full flex flex-col overflow-hidden">
         <QueryProvider>{children}</QueryProvider>
         <Toaster />
       </body>

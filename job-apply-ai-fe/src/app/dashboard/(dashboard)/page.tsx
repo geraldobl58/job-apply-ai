@@ -1,4 +1,7 @@
+import { DashboardOverview } from "@/features/Dashboard/components/DashboardOverview";
+
 const DashboardPage = () => {
-  return <div className="">Container</div>;
+  return <DashboardOverview />;
 };
+
 export default DashboardPage;

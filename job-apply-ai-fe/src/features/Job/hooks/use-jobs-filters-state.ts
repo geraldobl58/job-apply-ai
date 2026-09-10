@@ -8,12 +8,14 @@ import type { JobSource, WorkMode } from "../types";
 
 type FiltersFormValues = {
   company: string;
+  location: string;
 };
 
 /**
  * Filtros sincronizados na URL (mesmo padrão de `usePatientsFiltersState` no
- * SKILLS.md) — `company` tem debounce porque dispara busca a cada tecla,
- * os demais atualizam a URL na hora porque são seleções discretas.
+ * SKILLS.md) — `company`/`location` têm debounce porque disparam busca a
+ * cada tecla, os demais atualizam a URL na hora porque são seleções
+ * discretas.
  */
 export function useJobsFiltersState() {
   const router = useRouter();
@@ -22,6 +24,7 @@ export function useJobsFiltersState() {
 
   const page = Number(searchParams.get("page") ?? "0");
   const company = searchParams.get("company") ?? "";
+  const location = searchParams.get("location") ?? "";
   const workMode = (searchParams.get("workMode") as WorkMode | null) ?? undefined;
   const source = (searchParams.get("source") as JobSource | null) ?? undefined;
   const savedOnly = searchParams.get("saved") === "true";
@@ -30,9 +33,10 @@ export function useJobsFiltersState() {
   const minScore = minScoreParam ? Number(minScoreParam) : undefined;
 
   const { control, reset } = useForm<FiltersFormValues>({
-    defaultValues: { company },
+    defaultValues: { company, location },
   });
   const watchedCompany = useWatch({ control, name: "company" });
+  const watchedLocation = useWatch({ control, name: "location" });
 
   const updateParams = useCallback(
     (updates: Record<string, string | null>) => {
@@ -48,17 +52,22 @@ export function useJobsFiltersState() {
 
   useEffect(() => {
     const handler = setTimeout(() => {
-      if (watchedCompany !== company) {
-        updateParams({ company: watchedCompany ?? "", page: "0" });
+      if (watchedCompany !== company || watchedLocation !== location) {
+        updateParams({
+          company: watchedCompany ?? "",
+          location: watchedLocation ?? "",
+          page: "0",
+        });
       }
     }, 500);
     return () => clearTimeout(handler);
-  }, [watchedCompany, company, updateParams]);
+  }, [watchedCompany, watchedLocation, company, location, updateParams]);
 
   return {
     control,
     page,
     company,
+    location,
     workMode,
     source,
     savedOnly,
@@ -76,9 +85,10 @@ export function useJobsFiltersState() {
       updateParams({ minScore: value || null, page: "0" }),
     setPage: (value: number) => updateParams({ page: String(value) }),
     clearFilters: () => {
-      reset({ company: "" });
+      reset({ company: "", location: "" });
       updateParams({
         company: null,
+        location: null,
         workMode: null,
         source: null,
         saved: null,

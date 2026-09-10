@@ -14,6 +14,7 @@ public record JobSearchParamsDTO(
         Boolean remoteOnly,
         Boolean saved,
         String company,
+        String location,
         JobSource source,
         WorkMode workMode,
         int page,

@@ -68,6 +68,7 @@ public class JobService implements IJobImpl {
                         Boolean.TRUE.equals(params.remoteOnly()),
                         params.saved(),
                         params.company(),
+                        params.location(),
                         params.source(),
                         params.workMode(),
                         pageable
