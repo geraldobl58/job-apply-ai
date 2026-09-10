@@ -8,6 +8,7 @@ import {
   SearchIcon,
   SettingsIcon,
   TargetIcon,
+  UserIcon,
 } from "lucide-react";
 
 import {
@@ -23,6 +24,11 @@ const LINKS = [
     title: "Dashboard",
     href: "/dashboard",
     icon: <LayoutDashboardIcon size="16" />,
+  },
+  {
+    title: "Perfil",
+    href: "/dashboard/profile",
+    icon: <UserIcon size="16" />,
   },
   {
     title: "Pesquisar",
