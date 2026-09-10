@@ -49,7 +49,7 @@ export function Preferences() {
   return (
     <div className="flex flex-col gap-4 p-6">
       <div>
-        <h1 className="text-2xl font-bold">Preferências</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight">Preferências</h1>
         <p className="text-sm text-muted-foreground">
           Limiar de compatibilidade usado pra pontuar e filtrar as vagas
           coletadas.
@@ -78,6 +78,7 @@ export function Preferences() {
                           min={0}
                           max={100}
                           {...field}
+                          value={field.value ?? ""}
                           onChange={(event) =>
                             field.onChange(Number(event.target.value))
                           }

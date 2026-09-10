@@ -21,16 +21,7 @@ import { useDiscardApplication } from "../../hooks/use-discard-application";
 import { useGenerateApplication } from "../../hooks/use-generate-application";
 import { useGenerateCoverLetter } from "../../hooks/use-generate-cover-letter";
 import { useSubmitApplication } from "../../hooks/use-submit-application";
-import type { JobApplication } from "../../types";
-
-const STATUS_LABEL: Record<JobApplication["status"], string> = {
-  GENERATED: "Gerado",
-  AWAITING_APPROVAL: "Aguardando aprovação",
-  APPROVED: "Aprovada",
-  SENT: "Enviada",
-  RESPONDED: "Respondida",
-  DISCARDED: "Descartada",
-};
+import { JOB_APPLICATION_STATUS_LABEL, type JobApplication } from "../../types";
 
 type ApplicationDetailSheetProps = {
   application?: JobApplication;
@@ -64,7 +55,7 @@ export function ApplicationDetailSheet({
           <SheetTitle>{job?.title ?? "Candidatura"}</SheetTitle>
           <SheetDescription>{job?.company}</SheetDescription>
           <Badge variant="secondary" className="w-fit">
-            {STATUS_LABEL[application.status]}
+            {JOB_APPLICATION_STATUS_LABEL[application.status]}
           </Badge>
         </SheetHeader>
 

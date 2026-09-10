@@ -12,6 +12,7 @@ export function useJob(id: string) {
       if (!result.success) throw new Error(result.message);
       return result.data;
     },
+    enabled: !!id,
   });
 
   return { job: data, isLoading, error };
