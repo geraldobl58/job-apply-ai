@@ -38,6 +38,9 @@ collector:
   greenhouse:
     boards:
       - stripe
+      - rdstation
+      - indicacoesifoodinterno
+      - quintoandar
   lever:
     boards:
       - leverdemo
