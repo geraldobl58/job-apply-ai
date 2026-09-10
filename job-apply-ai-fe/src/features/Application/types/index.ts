@@ -1,0 +1,68 @@
+export type JobApplicationStatus =
+  | "GENERATED"
+  | "AWAITING_APPROVAL"
+  | "APPROVED"
+  | "SENT"
+  | "RESPONDED"
+  | "DISCARDED";
+
+export type ResumeExperience = {
+  title: string;
+  company: string;
+  startDate: string;
+  endDate: string;
+  bullets: string[];
+};
+
+export type ResumeEducation = {
+  institution: string;
+  degree: string;
+  period: string;
+};
+
+export type ResumeContent = {
+  headline: string;
+  summary: string;
+  skills: string[];
+  experiences: ResumeExperience[];
+  educations: ResumeEducation[];
+};
+
+export type CoverLetterContent = {
+  paragraphs: string[];
+};
+
+export type JobApplication = {
+  id: string;
+  jobId: string;
+  status: JobApplicationStatus;
+  resumeContent: ResumeContent | null;
+  coverLetterContent: CoverLetterContent | null;
+  atsWarnings: string[];
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type PagedResponse<T> = {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+  first: boolean;
+  last: boolean;
+};
+
+export type BatchApprovalError = {
+  jobId: string;
+  reason: string;
+};
+
+export type BatchApprovalResult = {
+  approved: string[];
+  failed: BatchApprovalError[];
+};
+
+export type ActionResult<T> =
+  | { success: true; message: string; data: T }
+  | { success: false; message: string };

@@ -39,7 +39,7 @@ const AUTO_APPLY: NavLink[] = [
 ];
 
 const DOCUMENTS: NavLink[] = [
-  { title: "Aplicações", href: "/applications", icon: <TargetIcon size={16} /> },
+  { title: "Aplicações", href: "/dashboard/applications", icon: <TargetIcon size={16} /> },
   { title: "Currículos", href: "/resumes", icon: <PaperclipIcon size={16} /> },
   { title: "Cover Letters", href: "/cover-letters", icon: <EditIcon size={16} /> },
 ];
