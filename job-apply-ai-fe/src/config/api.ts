@@ -3,7 +3,7 @@ import type { HTTPError, KyInstance } from "ky";
 
 export { type KyInstance };
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8081";
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8081";
 
 export const api: KyInstance = ky.extend({
   prefix: API_URL,
