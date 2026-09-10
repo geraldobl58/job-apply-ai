@@ -13,7 +13,18 @@ import { JobDetailPanel } from "./JobDetailPanel";
 import { JobFilters } from "./JobFilters";
 import { JobList } from "./JobList";
 
-export function JobSearch() {
+type JobSearchProps = {
+  title?: string;
+  description?: string;
+  /** Vagas Salvas usa isso pra travar o filtro em saved=true e esconder o toggle. */
+  forcedSaved?: boolean;
+};
+
+export function JobSearch({
+  title = "Buscar vagas",
+  description = "Vagas coletadas dos ATS integrados, pontuadas contra o seu perfil.",
+  forcedSaved = false,
+}: JobSearchProps) {
   const filters = useJobsFiltersState();
   const { jobs, page, isLoading, error, refetch } = useJobs({
     page: filters.page,
@@ -23,7 +34,7 @@ export function JobSearch() {
     company: filters.company || undefined,
     workMode: filters.workMode,
     source: filters.source,
-    saved: filters.savedOnly || undefined,
+    saved: forcedSaved ? true : filters.savedOnly || undefined,
     remoteOnly: filters.remoteOnly || undefined,
     minScore: filters.minScore,
   });
@@ -52,10 +63,8 @@ export function JobSearch() {
   return (
     <div className="flex flex-col gap-4 p-6">
       <div>
-        <h1 className="text-2xl font-bold">Buscar vagas</h1>
-        <p className="text-sm text-muted-foreground">
-          Vagas coletadas dos ATS integrados, pontuadas contra o seu perfil.
-        </p>
+        <h1 className="text-2xl font-bold">{title}</h1>
+        <p className="text-sm text-muted-foreground">{description}</p>
       </div>
 
       <JobFilters
@@ -65,6 +74,7 @@ export function JobSearch() {
         savedOnly={filters.savedOnly}
         remoteOnly={filters.remoteOnly}
         minScore={filters.minScore}
+        hideSavedToggle={forcedSaved}
         onWorkModeChange={filters.setWorkMode}
         onSourceChange={filters.setSource}
         onSavedOnlyChange={filters.setSavedOnly}

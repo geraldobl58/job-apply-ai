@@ -37,7 +37,7 @@ const LINKS = [
   },
   {
     title: "Vagas Salvas",
-    href: "/saved-jobs",
+    href: "/dashboard/saved-jobs",
     icon: <CalendarClockIcon size="16" />,
   },
   {
