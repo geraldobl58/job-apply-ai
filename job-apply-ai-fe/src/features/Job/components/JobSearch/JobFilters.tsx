@@ -25,6 +25,8 @@ type JobFiltersProps = {
   savedOnly: boolean;
   remoteOnly: boolean;
   minScore?: number;
+  /** true nas Vagas Salvas: o filtro já vem travado em saved=true pela página. */
+  hideSavedToggle?: boolean;
   onWorkModeChange: (value: WorkMode | "all") => void;
   onSourceChange: (value: JobSource | "all") => void;
   onSavedOnlyChange: (value: boolean) => void;
@@ -40,6 +42,7 @@ export function JobFilters({
   savedOnly,
   remoteOnly,
   minScore,
+  hideSavedToggle = false,
   onWorkModeChange,
   onSourceChange,
   onSavedOnlyChange,
@@ -48,7 +51,11 @@ export function JobFilters({
   onClear,
 }: JobFiltersProps) {
   const hasActiveFilters =
-    !!workMode || !!source || savedOnly || remoteOnly || minScore !== undefined;
+    !!workMode ||
+    !!source ||
+    (!hideSavedToggle && savedOnly) ||
+    remoteOnly ||
+    minScore !== undefined;
 
   return (
     <div className="flex flex-col gap-3">
@@ -117,14 +124,16 @@ export function JobFilters({
           Remoto p/ LATAM
         </Button>
 
-        <Button
-          type="button"
-          size="sm"
-          variant={savedOnly ? "default" : "outline"}
-          onClick={() => onSavedOnlyChange(!savedOnly)}
-        >
-          Só salvas
-        </Button>
+        {!hideSavedToggle && (
+          <Button
+            type="button"
+            size="sm"
+            variant={savedOnly ? "default" : "outline"}
+            onClick={() => onSavedOnlyChange(!savedOnly)}
+          >
+            Só salvas
+          </Button>
+        )}
 
         {hasActiveFilters && (
           <Button type="button" size="sm" variant="ghost" onClick={onClear}>
