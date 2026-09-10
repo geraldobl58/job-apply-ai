@@ -35,6 +35,7 @@ export const jobSearchParamsSchema = z.object({
   remoteOnly: z.boolean().optional(),
   saved: z.boolean().optional(),
   company: z.string().optional(),
+  location: z.string().optional(),
   source: z.enum(jobSourceOptions).optional(),
   workMode: z.enum(workModeOptions).optional(),
   page: z.number().int().min(0).default(0),
