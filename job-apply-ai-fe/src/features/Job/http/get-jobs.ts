@@ -24,6 +24,9 @@ export async function getJobs(
   if (params.company) {
     searchParams.company = params.company;
   }
+  if (params.location) {
+    searchParams.location = params.location;
+  }
   if (params.source) {
     searchParams.source = params.source;
   }

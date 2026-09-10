@@ -71,6 +71,9 @@ public class JobController {
             @RequestParam(required = false)
             @Parameter(description = "Filtra por nome da empresa (contains, case-insensitive).")
             String company,
+            @RequestParam(required = false)
+            @Parameter(description = "Filtra pelo campo location (contains, case-insensitive). Ex.: 'Brasil', 'Sao Paulo'.")
+            String location,
             @RequestParam(required = false) JobSource source,
             @RequestParam(required = false) WorkMode workMode,
             @RequestParam(defaultValue = "0") int page,
@@ -78,7 +81,7 @@ public class JobController {
             @RequestParam(defaultValue = "CREATED_AT") JobSortField sortBy,
             @RequestParam(defaultValue = "DESC") Sort.Direction direction) {
         JobSearchParamsDTO params = new JobSearchParamsDTO(
-                minScore, remoteOnly, saved, company, source, workMode, page, size, sortBy, direction
+                minScore, remoteOnly, saved, company, location, source, workMode, page, size, sortBy, direction
         );
         return ResponseEntity.status(HttpStatus.OK).body(jobService.findAll(params));
     }

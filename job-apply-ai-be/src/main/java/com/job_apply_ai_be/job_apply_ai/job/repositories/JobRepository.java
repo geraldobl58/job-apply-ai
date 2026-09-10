@@ -33,6 +33,7 @@ public interface JobRepository extends JpaRepository<Job, UUID> {
             and (:remoteOnly = false or j.remoteEligibleLatam = true)
             and (:saved is null or j.saved = :saved)
             and (:company is null or lower(j.company) like lower(concat('%', cast(:company as string), '%')))
+            and (:location is null or lower(j.location) like lower(concat('%', cast(:location as string), '%')))
             and (:source is null or j.source = :source)
             and (:workMode is null or j.workMode = :workMode)
             """)
@@ -41,6 +42,7 @@ public interface JobRepository extends JpaRepository<Job, UUID> {
             @Param("remoteOnly") boolean remoteOnly,
             @Param("saved") Boolean saved,
             @Param("company") String company,
+            @Param("location") String location,
             @Param("source") JobSource source,
             @Param("workMode") WorkMode workMode,
             Pageable pageable);
