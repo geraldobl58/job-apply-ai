@@ -32,7 +32,7 @@ const LINKS = [
   },
   {
     title: "Pesquisar",
-    href: "/search",
+    href: "/dashboard/search",
     icon: <SearchIcon size="16" />,
   },
   {
