@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { Montserrat } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 
 import { QueryProvider } from "@/providers/query-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -9,7 +9,10 @@ import { cn } from "@/lib/utils";
 
 import "./globals.css";
 
-const montserrat = Montserrat({ subsets: ["latin"], variable: "--font-sans" });
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-sans",
+});
 
 export const metadata: Metadata = {
   title: "Job Apply AI",
@@ -25,10 +28,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={cn(
         "h-full",
         "antialiased",
-        montserrat.variable,
-        montserrat.variable,
+        plusJakartaSans.variable,
         "font-sans",
-        montserrat.variable,
       )}
     >
       <body className="min-h-full flex flex-col">
