@@ -8,8 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useJobs } from "../../hooks/use-jobs";
 import { useJobsFiltersState } from "../../hooks/use-jobs-filters-state";
 import { useToggleJobSaved } from "../../hooks/use-toggle-job-saved";
-import type { Job } from "../../types";
-import { JobDetailPanel } from "./JobDetailPanel";
+import { JobDetailDrawer } from "./JobDetailDrawer";
 import { JobFilters } from "./JobFilters";
 import { JobList } from "./JobList";
 
@@ -32,6 +31,7 @@ export function JobSearch({
     sortBy: "CREATED_AT",
     direction: "DESC",
     company: filters.company || undefined,
+    location: filters.location || undefined,
     workMode: filters.workMode,
     source: filters.source,
     saved: forcedSaved ? true : filters.savedOnly || undefined,
@@ -41,8 +41,7 @@ export function JobSearch({
   const toggleSaved = useToggleJobSaved();
 
   const [selectedJobId, setSelectedJobId] = useState<string>();
-  const selectedJob: Job | undefined =
-    jobs.find((job) => job.id === selectedJobId) ?? jobs[0];
+  const selectedJob = jobs.find((job) => job.id === selectedJobId);
 
   if (error) {
     return (
@@ -63,7 +62,7 @@ export function JobSearch({
   return (
     <div className="flex flex-col gap-4 p-6">
       <div>
-        <h1 className="text-2xl font-bold">{title}</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
         <p className="text-sm text-muted-foreground">{description}</p>
       </div>
 
@@ -83,26 +82,24 @@ export function JobSearch({
         onClear={filters.clearFilters}
       />
 
-      <div className="flex gap-6">
-        <div className="min-w-0 flex-1">
-          <JobList
-            jobs={jobs}
-            page={page}
-            isLoading={isLoading}
-            selectedJobId={selectedJob?.id}
-            onSelect={(job) => setSelectedJobId(job.id)}
-            onToggleSaved={(id) => toggleSaved.mutate(id)}
-            isTogglingSaved={toggleSaved.isPending}
-            onPageChange={filters.setPage}
-          />
-        </div>
+      <JobList
+        jobs={jobs}
+        page={page}
+        isLoading={isLoading}
+        selectedJobId={selectedJob?.id}
+        onSelect={(job) => setSelectedJobId(job.id)}
+        onToggleSaved={(id) => toggleSaved.mutate(id)}
+        isTogglingSaved={toggleSaved.isPending}
+        onPageChange={filters.setPage}
+      />
 
-        <JobDetailPanel
-          job={selectedJob}
-          onToggleSaved={(id) => toggleSaved.mutate(id)}
-          isTogglingSaved={toggleSaved.isPending}
-        />
-      </div>
+      <JobDetailDrawer
+        job={selectedJob}
+        open={!!selectedJobId}
+        onOpenChange={(open) => !open && setSelectedJobId(undefined)}
+        onToggleSaved={(id) => toggleSaved.mutate(id)}
+        isTogglingSaved={toggleSaved.isPending}
+      />
     </div>
   );
 }

@@ -7,10 +7,10 @@ type DashboardProps = {
 
 export default function DashboardLayout({ children }: DashboardProps) {
   return (
-    <SidebarProvider>
+    <SidebarProvider className="h-full">
       <AppSidebar />
 
-      <main className="flex flex-col w-full h-screen overflow-y-auto bg-muted/40">
+      <main className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto bg-muted/40">
         <SidebarTrigger className="m-2" />
         {children}
       </main>

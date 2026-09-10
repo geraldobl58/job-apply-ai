@@ -38,7 +38,7 @@ export function Profile() {
   return (
     <div className="flex flex-col gap-4 p-6">
       <div>
-        <h1 className="text-2xl font-bold">Perfil</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight">Perfil</h1>
         <p className="text-sm text-muted-foreground">
           {profile
             ? "Currículo mestre usado no matching e na geração de conteúdo."

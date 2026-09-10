@@ -6,6 +6,15 @@ export type JobApplicationStatus =
   | "RESPONDED"
   | "DISCARDED";
 
+export const JOB_APPLICATION_STATUS_LABEL: Record<JobApplicationStatus, string> = {
+  GENERATED: "Gerado",
+  AWAITING_APPROVAL: "Aguardando aprovação",
+  APPROVED: "Aprovada",
+  SENT: "Enviada",
+  RESPONDED: "Respondida",
+  DISCARDED: "Descartada",
+};
+
 export type ResumeExperience = {
   title: string;
   company: string;
