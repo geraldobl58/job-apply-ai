@@ -57,6 +57,14 @@ public class JobApplication {
     @BatchSize(size = 20)
     private List<String> atsWarnings = new ArrayList<>();
 
+    /** Preenchido pelo service no momento do POST /mark-sent. Null ate la (SPEC 12). */
+    @Column(name = "sent_at")
+    private LocalDateTime sentAt;
+
+    /** Preenchido pelo service no momento do POST /mark-responded. Null ate la (SPEC 12). */
+    @Column(name = "responded_at")
+    private LocalDateTime respondedAt;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

@@ -1,6 +1,6 @@
 # SPEC 12 — Marcar candidatura como enviada e como respondida (Fase 6)
 
-> **Status:** Aprovado
+> **Status:** Implementado
 > **Depends on:** SPEC 09
 > **Date:** 2026-09-10
 > **Objective:** Adicionar as transições manuais `APPROVED → SENT` e `SENT → RESPONDED` na `JobApplication`, com timestamp de quando cada uma aconteceu, fechando a Fase 6 (Envio e tracking) do roadmap sem tentar automatizar o envio de fato pra nenhum ATS.

@@ -15,6 +15,8 @@ public class JobApplicationResponseDTO {
     private ResumeContentDTO resumeContent;
     private CoverLetterContentDTO coverLetterContent;
     private List<String> atsWarnings;
+    private LocalDateTime sentAt;
+    private LocalDateTime respondedAt;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }
