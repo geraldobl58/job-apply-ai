@@ -10,8 +10,8 @@ export default function DashboardLayout({ children }: DashboardProps) {
     <SidebarProvider>
       <AppSidebar />
 
-      <main className="flex flex-col w-full h-screen bg-gray-100">
-        <SidebarTrigger />
+      <main className="flex flex-col w-full h-screen overflow-y-auto bg-muted/40">
+        <SidebarTrigger className="m-2" />
         {children}
       </main>
     </SidebarProvider>

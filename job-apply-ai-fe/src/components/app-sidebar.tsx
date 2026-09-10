@@ -1,8 +1,11 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   CalendarClockIcon,
-  CameraIcon,
   EditIcon,
+  HeadphonesIcon,
   LayoutDashboardIcon,
   PaperclipIcon,
   SearchIcon,
@@ -15,76 +18,78 @@ import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { Logo } from "./logo";
 
-const LINKS = [
-  {
-    title: "Dashboard",
-    href: "/dashboard",
-    icon: <LayoutDashboardIcon size="16" />,
-  },
-  {
-    title: "Perfil",
-    href: "/dashboard/profile",
-    icon: <UserIcon size="16" />,
-  },
-  {
-    title: "Pesquisar",
-    href: "/dashboard/search",
-    icon: <SearchIcon size="16" />,
-  },
-  {
-    title: "Vagas Salvas",
-    href: "/dashboard/saved-jobs",
-    icon: <CalendarClockIcon size="16" />,
-  },
-  {
-    title: "Aplicações",
-    href: "/applications",
-    icon: <TargetIcon size="16" />,
-  },
-  {
-    title: "Currículos",
-    href: "/resumes",
-    icon: <PaperclipIcon size="16" />,
-  },
-  {
-    title: "Cover Letters",
-    href: "/cover-letters",
-    icon: <EditIcon size="16" />,
-  },
-  {
-    title: "Mock Interviews",
-    href: "/mock-interviews",
-    icon: <CameraIcon size="16" />,
-  },
-  {
-    title: "Preferencias",
-    href: "/preferences",
-    icon: <SettingsIcon size="16" />,
-  },
+type NavLink = { title: string; href: string; icon: React.ReactNode };
+
+const AUTO_APPLY: NavLink[] = [
+  { title: "Dashboard", href: "/dashboard", icon: <LayoutDashboardIcon size={16} /> },
+  { title: "Perfil", href: "/dashboard/profile", icon: <UserIcon size={16} /> },
+  { title: "Pesquisar", href: "/dashboard/search", icon: <SearchIcon size={16} /> },
+  { title: "Vagas Salvas", href: "/dashboard/saved-jobs", icon: <CalendarClockIcon size={16} /> },
+  { title: "Preferências", href: "/preferences", icon: <SettingsIcon size={16} /> },
 ];
 
+const DOCUMENTS: NavLink[] = [
+  { title: "Aplicações", href: "/applications", icon: <TargetIcon size={16} /> },
+  { title: "Currículos", href: "/resumes", icon: <PaperclipIcon size={16} /> },
+  { title: "Cover Letters", href: "/cover-letters", icon: <EditIcon size={16} /> },
+];
+
+const INTERVIEW: NavLink[] = [
+  { title: "Mock Interviews", href: "/mock-interviews", icon: <HeadphonesIcon size={16} /> },
+];
+
+function NavGroup({
+  label,
+  links,
+  pathname,
+}: {
+  label: string;
+  links: NavLink[];
+  pathname: string;
+}) {
+  return (
+    <SidebarGroup>
+      <SidebarGroupLabel>{label}</SidebarGroupLabel>
+      <SidebarGroupContent>
+        <SidebarMenu>
+          {links.map((link) => (
+            <SidebarMenuItem key={link.href}>
+              <SidebarMenuButton asChild isActive={link.href === pathname}>
+                <Link href={link.href}>
+                  {link.icon}
+                  <span>{link.title}</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+      </SidebarGroupContent>
+    </SidebarGroup>
+  );
+}
+
 export function AppSidebar() {
+  const pathname = usePathname();
+
   return (
     <Sidebar>
-      <SidebarHeader />
-      <SidebarContent>
+      <SidebarHeader>
         <Logo />
-        <nav className="grid gap-1 p-4">
-          {LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="flex items-center text-xs font-bold gap-4 mb-4 rounded-lg bg-muted px-3 py-2 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-            >
-              {link.icon}
-              {link.title}
-            </Link>
-          ))}
-        </nav>
+      </SidebarHeader>
+      <SidebarContent>
+        <NavGroup label="Auto Apply" links={AUTO_APPLY} pathname={pathname} />
+        <NavGroup label="Documentos" links={DOCUMENTS} pathname={pathname} />
+        <NavGroup label="Entrevista" links={INTERVIEW} pathname={pathname} />
       </SidebarContent>
       <SidebarFooter />
     </Sidebar>
