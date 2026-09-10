@@ -36,7 +36,7 @@ export function JobDetailDrawer({
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange} direction="right">
-      <DrawerContent className="data-[vaul-drawer-direction=right]:sm:max-w-2xl">
+      <DrawerContent className="data-[vaul-drawer-direction=right]:sm:max-w-3xl">
         <DrawerHeader>
           <DrawerTitle className="text-base">{job.title}</DrawerTitle>
           <DrawerDescription>
@@ -73,9 +73,10 @@ export function JobDetailDrawer({
             <BookmarkIcon className="size-4" />
             {job.saved ? "Salva" : "Salvar"}
           </Button>
-          <Button type="button" variant="outline" asChild>
+          <Button type="button" variant="outline" className="flex-1" asChild>
             <a href={job.url} target="_blank" rel="noreferrer">
               <ExternalLinkIcon className="size-4" />
+              Abrir vaga
             </a>
           </Button>
         </DrawerFooter>

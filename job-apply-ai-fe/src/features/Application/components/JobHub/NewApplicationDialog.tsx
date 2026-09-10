@@ -46,7 +46,7 @@ export function NewApplicationDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Nova candidatura</DialogTitle>
           <DialogDescription>
@@ -65,7 +65,7 @@ export function NewApplicationDialog({
           />
         </div>
 
-        <div className="flex max-h-80 flex-col gap-1.5 overflow-y-auto">
+        <div className="flex max-h-[28rem] flex-col gap-1.5 overflow-y-auto">
           {isLoading && (
             <p className="p-4 text-center text-sm text-muted-foreground">
               Carregando…
