@@ -11,6 +11,8 @@ import { useApplications } from "../../hooks/use-applications";
 import { useApproveApplication } from "../../hooks/use-approve-application";
 import { useApproveBatch } from "../../hooks/use-approve-batch";
 import { useDiscardApplication } from "../../hooks/use-discard-application";
+import { useMarkResponded } from "../../hooks/use-mark-responded";
+import { useMarkSent } from "../../hooks/use-mark-sent";
 import { useSubmitApplication } from "../../hooks/use-submit-application";
 import type { JobApplication } from "../../types";
 import { ApplicationCard } from "./ApplicationCard";
@@ -27,6 +29,8 @@ export function JobHub() {
   });
   const submit = useSubmitApplication();
   const approve = useApproveApplication();
+  const markSent = useMarkSent();
+  const markResponded = useMarkResponded();
   const discard = useDiscardApplication();
   const approveBatch = useApproveBatch();
 
@@ -174,6 +178,48 @@ export function JobHub() {
             emptyHint="Nenhuma candidatura aprovada ainda."
           >
             {columns.APPROVED.map((application) => (
+              <ApplicationCard
+                key={application.id}
+                application={application}
+                onOpen={() => setSelectedApplicationId(application.id)}
+                primaryAction={{
+                  label: "Marcar enviada",
+                  onClick: () => markSent.mutate(application.jobId),
+                  loading: markSent.isPending,
+                }}
+                onDiscard={() => discard.mutate(application.jobId)}
+                discardLoading={discard.isPending}
+              />
+            ))}
+          </KanbanColumn>
+
+          <KanbanColumn
+            title="Enviada"
+            count={columns.SENT.length}
+            emptyHint="Nenhuma candidatura enviada ainda — marque na coluna Aprovada depois de enviar por fora."
+          >
+            {columns.SENT.map((application) => (
+              <ApplicationCard
+                key={application.id}
+                application={application}
+                onOpen={() => setSelectedApplicationId(application.id)}
+                primaryAction={{
+                  label: "Marcar respondida",
+                  onClick: () => markResponded.mutate(application.jobId),
+                  loading: markResponded.isPending,
+                }}
+                onDiscard={() => discard.mutate(application.jobId)}
+                discardLoading={discard.isPending}
+              />
+            ))}
+          </KanbanColumn>
+
+          <KanbanColumn
+            title="Respondida"
+            count={columns.RESPONDED.length}
+            emptyHint="Nenhuma resposta de empresa registrada ainda."
+          >
+            {columns.RESPONDED.map((application) => (
               <ApplicationCard
                 key={application.id}
                 application={application}

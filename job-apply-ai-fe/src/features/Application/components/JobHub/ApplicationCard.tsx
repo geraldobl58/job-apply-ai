@@ -9,6 +9,15 @@ import { useJob } from "@/features/Job/hooks/use-job";
 
 import type { JobApplication } from "../../types";
 
+function formatDate(value: string) {
+  return new Date(value).toLocaleDateString("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 type ApplicationCardProps = {
   application: JobApplication;
   onOpen: () => void;
@@ -62,6 +71,16 @@ export function ApplicationCard({
           {application.atsWarnings.length} aviso(s) de ATS
         </div>
       )}
+
+      {application.respondedAt ? (
+        <div className="mb-2 text-xs text-muted-foreground">
+          Respondida em {formatDate(application.respondedAt)}
+        </div>
+      ) : application.sentAt ? (
+        <div className="mb-2 text-xs text-muted-foreground">
+          Enviada em {formatDate(application.sentAt)}
+        </div>
+      ) : null}
 
       <div className="flex items-center gap-2">
         {primaryAction && (

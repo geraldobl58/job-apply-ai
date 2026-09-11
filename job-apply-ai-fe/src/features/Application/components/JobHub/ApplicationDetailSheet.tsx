@@ -20,8 +20,20 @@ import { useApproveApplication } from "../../hooks/use-approve-application";
 import { useDiscardApplication } from "../../hooks/use-discard-application";
 import { useGenerateApplication } from "../../hooks/use-generate-application";
 import { useGenerateCoverLetter } from "../../hooks/use-generate-cover-letter";
+import { useMarkResponded } from "../../hooks/use-mark-responded";
+import { useMarkSent } from "../../hooks/use-mark-sent";
 import { useSubmitApplication } from "../../hooks/use-submit-application";
 import { JOB_APPLICATION_STATUS_LABEL, type JobApplication } from "../../types";
+
+function formatDateTime(value: string) {
+  return new Date(value).toLocaleString("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
 
 type ApplicationDetailSheetProps = {
   application?: JobApplication;
@@ -39,6 +51,8 @@ export function ApplicationDetailSheet({
   const generateCoverLetter = useGenerateCoverLetter();
   const submit = useSubmitApplication();
   const approve = useApproveApplication();
+  const markSent = useMarkSent();
+  const markResponded = useMarkResponded();
   const discard = useDiscardApplication();
 
   if (!application) {
@@ -57,6 +71,16 @@ export function ApplicationDetailSheet({
           <Badge variant="secondary" className="w-fit">
             {JOB_APPLICATION_STATUS_LABEL[application.status]}
           </Badge>
+          {(application.sentAt || application.respondedAt) && (
+            <div className="flex flex-col gap-0.5 text-xs text-muted-foreground">
+              {application.sentAt && (
+                <span>Enviada em {formatDateTime(application.sentAt)}</span>
+              )}
+              {application.respondedAt && (
+                <span>Respondida em {formatDateTime(application.respondedAt)}</span>
+              )}
+            </div>
+          )}
         </SheetHeader>
 
         <div className="flex flex-col gap-5 px-4 pb-4">
@@ -211,6 +235,26 @@ export function ApplicationDetailSheet({
               onClick={() => approve.mutate(jobId)}
             >
               Aprovar
+            </Button>
+          )}
+          {application.status === "APPROVED" && (
+            <Button
+              type="button"
+              className="flex-1"
+              disabled={markSent.isPending}
+              onClick={() => markSent.mutate(jobId)}
+            >
+              Marcar como enviada
+            </Button>
+          )}
+          {application.status === "SENT" && (
+            <Button
+              type="button"
+              className="flex-1"
+              disabled={markResponded.isPending}
+              onClick={() => markResponded.mutate(jobId)}
+            >
+              Marcar como respondida
             </Button>
           )}
           {!isDiscarded && (
