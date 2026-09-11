@@ -59,6 +59,20 @@ collector:
       - dlocal
       - kavak
       - luxurypresence
+  ashby:
+    boards:
+      - notion
+      - ramp
+      - linear
+      - posthog
+      - cohere
+      - replit
+      - vanta
+      - cursor
+      - connectly
+      - kraken.com
+      - qdrant.tech
+      - hopper
 
 # Geracao de curriculo por vaga via API da Claude (SPEC 06).
 claude:

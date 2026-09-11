@@ -1,5 +1,5 @@
-/** Só GREENHOUSE e LEVER têm coletor de verdade; MANUAL é cadastro a mão. */
-export type JobSource = "GREENHOUSE" | "LEVER" | "MANUAL";
+/** GREENHOUSE, LEVER e ASHBY têm coletor de verdade; MANUAL é cadastro a mão. */
+export type JobSource = "GREENHOUSE" | "LEVER" | "ASHBY" | "MANUAL";
 
 export type WorkMode = "REMOTE" | "HYBRID" | "ONSITE";
 

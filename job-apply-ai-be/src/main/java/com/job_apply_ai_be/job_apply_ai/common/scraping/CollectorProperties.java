@@ -29,6 +29,7 @@ public class CollectorProperties {
 
     private Board greenhouse = new Board();
     private Board lever = new Board();
+    private Board ashby = new Board();
 
     @Getter
     @Setter

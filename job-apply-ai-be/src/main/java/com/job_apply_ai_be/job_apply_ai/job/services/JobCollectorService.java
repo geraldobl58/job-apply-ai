@@ -106,6 +106,7 @@ public class JobCollectorService implements IJobCollectorImpl {
         return switch (source) {
             case GREENHOUSE -> properties.getGreenhouse().getBoards();
             case LEVER -> properties.getLever().getBoards();
+            case ASHBY -> properties.getAshby().getBoards();
             // Fontes sem client automatico ainda (cadastro manual, Fase 7).
             default -> List.of();
         };
