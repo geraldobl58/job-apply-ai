@@ -15,6 +15,18 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class MatchService implements IMatchImpl {
+
+    /**
+     * Teto do denominador (SPEC 38). Dividir pelo total de skills do Profile
+     * (`skills.size()`) penalizava profiles com stack ampla: com 34 skills
+     * cadastradas, nenhuma vaga individual chegava perto de 50% (o maximo
+     * real observado foi 22.8%, ver SPEC 34). Nao existe vaga que exija a
+     * carreira inteira de alguem — 10 e uma aproximacao de quantas skills uma
+     * unica vaga costuma pedir, entao o % passa a refletir "cobri a maior
+     * parte do que essa vaga pede" em vez de "cobri minha stack inteira".
+     */
+    private static final int RELEVANT_SKILLS_CAP = 10;
+
     private final ProfileRepository profileRepository;
 
     /**
@@ -41,6 +53,7 @@ public class MatchService implements IMatchImpl {
                 .filter(normalizedDescription::contains)
                 .count();
 
-        return (matched * 100.0) / skills.size();
+        int denominator = Math.min(skills.size(), RELEVANT_SKILLS_CAP);
+        return Math.min(100.0, (matched * 100.0) / denominator);
     }
 }
