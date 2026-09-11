@@ -21,7 +21,10 @@ export function DocumentsList() {
   const documents = applications.filter(
     (application) =>
       application.status !== "DISCARDED" &&
-      (application.resumeContent !== null || application.coverLetterContent !== null),
+      (application.resumeContentPt !== null ||
+        application.resumeContentEn !== null ||
+        application.coverLetterContentPt !== null ||
+        application.coverLetterContentEn !== null),
   );
   const selectedApplication = applications.find(
     (application) => application.id === selectedApplicationId,
