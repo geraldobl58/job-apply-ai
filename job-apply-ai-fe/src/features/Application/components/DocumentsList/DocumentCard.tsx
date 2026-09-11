@@ -50,16 +50,31 @@ export function DocumentCard({ application, onOpen }: DocumentCardProps) {
               <FileTextIcon className="size-3.5 text-muted-foreground" />
               Currículo
             </div>
-            {application.resumeContent ? (
-              <div className="flex gap-1">
+            {application.resumeContentPt || application.resumeContentEn ? (
+              <div className="flex items-center gap-1">
                 <Button type="button" variant="ghost" size="sm" onClick={onOpen}>
                   Ver
                 </Button>
-                <Button type="button" variant="ghost" size="icon" asChild>
-                  <a href={`${API_URL}/api/v1/application/${application.jobId}/resume.docx`}>
-                    <DownloadIcon className="size-3.5" />
-                  </a>
-                </Button>
+                {application.resumeContentPt && (
+                  <Button type="button" variant="ghost" size="sm" className="gap-1 px-1.5" asChild>
+                    <a
+                      href={`${API_URL}/api/v1/application/${application.jobId}/resume.docx?lang=PT`}
+                    >
+                      <DownloadIcon className="size-3.5" />
+                      PT
+                    </a>
+                  </Button>
+                )}
+                {application.resumeContentEn && (
+                  <Button type="button" variant="ghost" size="sm" className="gap-1 px-1.5" asChild>
+                    <a
+                      href={`${API_URL}/api/v1/application/${application.jobId}/resume.docx?lang=EN`}
+                    >
+                      <DownloadIcon className="size-3.5" />
+                      EN
+                    </a>
+                  </Button>
+                )}
               </div>
             ) : (
               <span className="text-xs text-muted-foreground">Ainda não gerado</span>
@@ -71,18 +86,31 @@ export function DocumentCard({ application, onOpen }: DocumentCardProps) {
               <PenLineIcon className="size-3.5 text-muted-foreground" />
               Carta
             </div>
-            {application.coverLetterContent ? (
-              <div className="flex gap-1">
+            {application.coverLetterContentPt || application.coverLetterContentEn ? (
+              <div className="flex items-center gap-1">
                 <Button type="button" variant="ghost" size="sm" onClick={onOpen}>
                   Ver
                 </Button>
-                <Button type="button" variant="ghost" size="icon" asChild>
-                  <a
-                    href={`${API_URL}/api/v1/application/${application.jobId}/cover-letter.docx`}
-                  >
-                    <DownloadIcon className="size-3.5" />
-                  </a>
-                </Button>
+                {application.coverLetterContentPt && (
+                  <Button type="button" variant="ghost" size="sm" className="gap-1 px-1.5" asChild>
+                    <a
+                      href={`${API_URL}/api/v1/application/${application.jobId}/cover-letter.docx?lang=PT`}
+                    >
+                      <DownloadIcon className="size-3.5" />
+                      PT
+                    </a>
+                  </Button>
+                )}
+                {application.coverLetterContentEn && (
+                  <Button type="button" variant="ghost" size="sm" className="gap-1 px-1.5" asChild>
+                    <a
+                      href={`${API_URL}/api/v1/application/${application.jobId}/cover-letter.docx?lang=EN`}
+                    >
+                      <DownloadIcon className="size-3.5" />
+                      EN
+                    </a>
+                  </Button>
+                )}
               </div>
             ) : (
               <span className="text-xs text-muted-foreground">Ainda não gerada</span>

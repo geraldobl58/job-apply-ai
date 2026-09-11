@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { DownloadIcon, RefreshCwIcon, SparklesIcon } from "lucide-react";
 
 import { API_URL } from "@/config/api";
@@ -23,7 +24,36 @@ import { useGenerateCoverLetter } from "../../hooks/use-generate-cover-letter";
 import { useMarkResponded } from "../../hooks/use-mark-responded";
 import { useMarkSent } from "../../hooks/use-mark-sent";
 import { useSubmitApplication } from "../../hooks/use-submit-application";
-import { JOB_APPLICATION_STATUS_LABEL, type JobApplication } from "../../types";
+import {
+  JOB_APPLICATION_STATUS_LABEL,
+  type JobApplication,
+  type ResumeLanguage,
+} from "../../types";
+
+function LanguageToggle({
+  value,
+  onChange,
+}: {
+  value: ResumeLanguage;
+  onChange: (language: ResumeLanguage) => void;
+}) {
+  return (
+    <div className="inline-flex rounded-md border p-0.5">
+      {(["PT", "EN"] as const).map((language) => (
+        <Button
+          key={language}
+          type="button"
+          size="sm"
+          variant={value === language ? "default" : "ghost"}
+          className="h-6 px-2 text-xs"
+          onClick={() => onChange(language)}
+        >
+          {language}
+        </Button>
+      ))}
+    </div>
+  );
+}
 
 function formatDateTime(value: string) {
   return new Date(value).toLocaleString("pt-BR", {
@@ -54,6 +84,7 @@ export function ApplicationDetailSheet({
   const markSent = useMarkSent();
   const markResponded = useMarkResponded();
   const discard = useDiscardApplication();
+  const [language, setLanguage] = useState<ResumeLanguage>("PT");
 
   if (!application) {
     return null;
@@ -61,6 +92,14 @@ export function ApplicationDetailSheet({
 
   const jobId = application.jobId;
   const isDiscarded = application.status === "DISCARDED";
+  const resumeContent =
+    language === "EN" ? application.resumeContentEn : application.resumeContentPt;
+  const coverLetterContent =
+    language === "EN" ? application.coverLetterContentEn : application.coverLetterContentPt;
+  const hasResume = !!(application.resumeContentPt || application.resumeContentEn);
+  const hasCoverLetter = !!(
+    application.coverLetterContentPt || application.coverLetterContentEn
+  );
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -68,9 +107,14 @@ export function ApplicationDetailSheet({
         <SheetHeader>
           <SheetTitle>{job?.title ?? "Candidatura"}</SheetTitle>
           <SheetDescription>{job?.company}</SheetDescription>
-          <Badge variant="secondary" className="w-fit">
-            {JOB_APPLICATION_STATUS_LABEL[application.status]}
-          </Badge>
+          <div className="flex items-center gap-2">
+            <Badge variant="secondary" className="w-fit">
+              {JOB_APPLICATION_STATUS_LABEL[application.status]}
+            </Badge>
+            {(hasResume || hasCoverLetter) && (
+              <LanguageToggle value={language} onChange={setLanguage} />
+            )}
+          </div>
           {(application.sentAt || application.respondedAt) && (
             <div className="flex flex-col gap-0.5 text-xs text-muted-foreground">
               {application.sentAt && (
@@ -106,40 +150,42 @@ export function ApplicationDetailSheet({
                   disabled={generateResume.isPending}
                   onClick={() => generateResume.mutate(jobId)}
                 >
-                  {application.resumeContent ? (
+                  {hasResume ? (
                     <RefreshCwIcon className="size-3.5" />
                   ) : (
                     <SparklesIcon className="size-3.5" />
                   )}
-                  {application.resumeContent ? "Regerar" : "Gerar"}
+                  {hasResume ? "Regerar" : "Gerar"}
                 </Button>
-                <Button type="button" size="sm" variant="outline" asChild>
-                  <a href={`${API_URL}/api/v1/application/${jobId}/resume.docx`}>
-                    <DownloadIcon className="size-3.5" />
-                    .docx
-                  </a>
-                </Button>
+                {resumeContent && (
+                  <Button type="button" size="sm" variant="outline" asChild>
+                    <a
+                      href={`${API_URL}/api/v1/application/${jobId}/resume.docx?lang=${language}`}
+                    >
+                      <DownloadIcon className="size-3.5" />
+                      .docx
+                    </a>
+                  </Button>
+                )}
               </div>
             </div>
 
-            {application.resumeContent ? (
+            {resumeContent ? (
               <div className="flex flex-col gap-3 text-sm">
                 <div>
-                  <div className="font-semibold">{application.resumeContent.headline}</div>
-                  <p className="mt-1 text-muted-foreground">
-                    {application.resumeContent.summary}
-                  </p>
+                  <div className="font-semibold">{resumeContent.headline}</div>
+                  <p className="mt-1 text-muted-foreground">{resumeContent.summary}</p>
                 </div>
 
                 <div className="flex flex-wrap gap-1.5">
-                  {application.resumeContent.skills.map((skill) => (
+                  {resumeContent.skills.map((skill) => (
                     <Badge key={skill} variant="outline">
                       {skill}
                     </Badge>
                   ))}
                 </div>
 
-                {application.resumeContent.experiences.map((experience) => (
+                {resumeContent.experiences.map((experience) => (
                   <div key={`${experience.company}-${experience.title}`}>
                     <div className="font-medium">
                       {experience.title} · {experience.company}
@@ -155,7 +201,7 @@ export function ApplicationDetailSheet({
                   </div>
                 ))}
 
-                {application.resumeContent.educations.map((education) => (
+                {resumeContent.educations.map((education) => (
                   <div key={`${education.institution}-${education.degree}`}>
                     <div className="font-medium">{education.degree}</div>
                     <div className="text-xs text-muted-foreground">
@@ -166,7 +212,9 @@ export function ApplicationDetailSheet({
               </div>
             ) : (
               <p className="text-sm text-muted-foreground">
-                Ainda não foi gerado nenhum currículo pra essa vaga.
+                {hasResume
+                  ? `Ainda não foi gerado currículo em ${language} pra essa vaga — regere pra criar as duas versões.`
+                  : "Ainda não foi gerado nenhum currículo pra essa vaga."}
               </p>
             )}
           </section>
@@ -181,19 +229,21 @@ export function ApplicationDetailSheet({
                   type="button"
                   size="sm"
                   variant="outline"
-                  disabled={generateCoverLetter.isPending || !application.resumeContent}
+                  disabled={generateCoverLetter.isPending || !hasResume}
                   onClick={() => generateCoverLetter.mutate(jobId)}
                 >
-                  {application.coverLetterContent ? (
+                  {hasCoverLetter ? (
                     <RefreshCwIcon className="size-3.5" />
                   ) : (
                     <SparklesIcon className="size-3.5" />
                   )}
-                  {application.coverLetterContent ? "Regerar" : "Gerar"}
+                  {hasCoverLetter ? "Regerar" : "Gerar"}
                 </Button>
-                {application.coverLetterContent && (
+                {coverLetterContent && (
                   <Button type="button" size="sm" variant="outline" asChild>
-                    <a href={`${API_URL}/api/v1/application/${jobId}/cover-letter.docx`}>
+                    <a
+                      href={`${API_URL}/api/v1/application/${jobId}/cover-letter.docx?lang=${language}`}
+                    >
                       <DownloadIcon className="size-3.5" />
                       .docx
                     </a>
@@ -202,15 +252,17 @@ export function ApplicationDetailSheet({
               </div>
             </div>
 
-            {application.coverLetterContent ? (
+            {coverLetterContent ? (
               <div className="flex flex-col gap-2 text-sm text-muted-foreground">
-                {application.coverLetterContent.paragraphs.map((paragraph, index) => (
+                {coverLetterContent.paragraphs.map((paragraph, index) => (
                   <p key={index}>{paragraph}</p>
                 ))}
               </div>
             ) : (
               <p className="text-sm text-muted-foreground">
-                Ainda não foi gerada nenhuma carta pra essa vaga.
+                {hasCoverLetter
+                  ? `Ainda não foi gerada carta em ${language} pra essa vaga — regere pra criar as duas versões.`
+                  : "Ainda não foi gerada nenhuma carta pra essa vaga."}
               </p>
             )}
           </section>

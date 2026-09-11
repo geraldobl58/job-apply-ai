@@ -41,12 +41,16 @@ export type CoverLetterContent = {
   paragraphs: string[];
 };
 
+export type ResumeLanguage = "PT" | "EN";
+
 export type JobApplication = {
   id: string;
   jobId: string;
   status: JobApplicationStatus;
-  resumeContent: ResumeContent | null;
-  coverLetterContent: CoverLetterContent | null;
+  resumeContentPt: ResumeContent | null;
+  resumeContentEn: ResumeContent | null;
+  coverLetterContentPt: CoverLetterContent | null;
+  coverLetterContentEn: CoverLetterContent | null;
   atsWarnings: string[];
   sentAt: string | null;
   respondedAt: string | null;

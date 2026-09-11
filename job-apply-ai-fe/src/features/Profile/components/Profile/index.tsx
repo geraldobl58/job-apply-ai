@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Preferences } from "@/features/Preferences/components/Preferences";
 
 import { useProfiles } from "../../hooks/use-profiles";
 import { ProfileForm } from "../ProfileForm";
@@ -46,6 +47,7 @@ export function Profile() {
         </p>
       </div>
       <ProfileForm profile={profile} />
+      <Preferences />
     </div>
   );
 }
