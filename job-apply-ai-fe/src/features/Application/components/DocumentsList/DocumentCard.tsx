@@ -1,6 +1,6 @@
 "use client";
 
-import { DownloadIcon, FileTextIcon } from "lucide-react";
+import { DownloadIcon, FileTextIcon, PenLineIcon } from "lucide-react";
 
 import { API_URL } from "@/config/api";
 import { Badge } from "@/components/ui/badge";
@@ -13,24 +13,15 @@ import { JOB_APPLICATION_STATUS_LABEL, type JobApplication } from "../../types";
 
 type DocumentCardProps = {
   application: JobApplication;
-  docType: "resume" | "coverLetter";
   onOpen: () => void;
 };
 
-export function DocumentCard({ application, docType, onOpen }: DocumentCardProps) {
+export function DocumentCard({ application, onOpen }: DocumentCardProps) {
   const { job, isLoading } = useJob(application.jobId);
-  const downloadPath =
-    docType === "resume"
-      ? `${API_URL}/api/v1/application/${application.jobId}/resume.docx`
-      : `${API_URL}/api/v1/application/${application.jobId}/cover-letter.docx`;
 
   return (
     <Card>
       <CardContent className="flex flex-col gap-3.5">
-        <div className="flex h-24 items-center justify-center rounded-xl bg-muted">
-          <FileTextIcon className="size-8 text-muted-foreground" strokeWidth={1.5} />
-        </div>
-
         {isLoading ? (
           <div className="flex flex-col gap-1.5">
             <Skeleton className="h-4 w-3/4" />
@@ -53,15 +44,50 @@ export function DocumentCard({ application, docType, onOpen }: DocumentCardProps
           {JOB_APPLICATION_STATUS_LABEL[application.status]}
         </Badge>
 
-        <div className="flex gap-2">
-          <Button type="button" variant="outline" className="flex-1" onClick={onOpen}>
-            Ver
-          </Button>
-          <Button type="button" variant="outline" asChild>
-            <a href={downloadPath}>
-              <DownloadIcon className="size-4" />
-            </a>
-          </Button>
+        <div className="flex flex-col gap-2 rounded-lg border p-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-xs font-medium">
+              <FileTextIcon className="size-3.5 text-muted-foreground" />
+              Currículo
+            </div>
+            {application.resumeContent ? (
+              <div className="flex gap-1">
+                <Button type="button" variant="ghost" size="sm" onClick={onOpen}>
+                  Ver
+                </Button>
+                <Button type="button" variant="ghost" size="icon" asChild>
+                  <a href={`${API_URL}/api/v1/application/${application.jobId}/resume.docx`}>
+                    <DownloadIcon className="size-3.5" />
+                  </a>
+                </Button>
+              </div>
+            ) : (
+              <span className="text-xs text-muted-foreground">Ainda não gerado</span>
+            )}
+          </div>
+
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-xs font-medium">
+              <PenLineIcon className="size-3.5 text-muted-foreground" />
+              Carta
+            </div>
+            {application.coverLetterContent ? (
+              <div className="flex gap-1">
+                <Button type="button" variant="ghost" size="sm" onClick={onOpen}>
+                  Ver
+                </Button>
+                <Button type="button" variant="ghost" size="icon" asChild>
+                  <a
+                    href={`${API_URL}/api/v1/application/${application.jobId}/cover-letter.docx`}
+                  >
+                    <DownloadIcon className="size-3.5" />
+                  </a>
+                </Button>
+              </div>
+            ) : (
+              <span className="text-xs text-muted-foreground">Ainda não gerada</span>
+            )}
+          </div>
         </div>
       </CardContent>
     </Card>

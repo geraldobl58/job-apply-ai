@@ -4,10 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarClockIcon,
-  EditIcon,
+  FileTextIcon,
   HeadphonesIcon,
   LayoutDashboardIcon,
-  PaperclipIcon,
   SearchIcon,
   SettingsIcon,
   TargetIcon,
@@ -40,8 +39,7 @@ const AUTO_APPLY: NavLink[] = [
 
 const DOCUMENTS: NavLink[] = [
   { title: "Aplicações", href: "/dashboard/applications", icon: <TargetIcon size={16} /> },
-  { title: "Currículos", href: "/dashboard/resumes", icon: <PaperclipIcon size={16} /> },
-  { title: "Cover Letters", href: "/dashboard/cover-letters", icon: <EditIcon size={16} /> },
+  { title: "Documentos", href: "/dashboard/documents", icon: <FileTextIcon size={16} /> },
 ];
 
 const INTERVIEW: NavLink[] = [

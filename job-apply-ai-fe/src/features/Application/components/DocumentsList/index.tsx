@@ -9,19 +9,7 @@ import { useApplications } from "../../hooks/use-applications";
 import { ApplicationDetailSheet } from "../JobHub/ApplicationDetailSheet";
 import { DocumentCard } from "./DocumentCard";
 
-type DocumentsListProps = {
-  title: string;
-  description: string;
-  docType: "resume" | "coverLetter";
-  emptyHint: string;
-};
-
-export function DocumentsList({
-  title,
-  description,
-  docType,
-  emptyHint,
-}: DocumentsListProps) {
+export function DocumentsList() {
   const { applications, isLoading, error, refetch } = useApplications({
     page: 0,
     size: 100,
@@ -33,9 +21,7 @@ export function DocumentsList({
   const documents = applications.filter(
     (application) =>
       application.status !== "DISCARDED" &&
-      (docType === "resume"
-        ? application.resumeContent !== null
-        : application.coverLetterContent !== null),
+      (application.resumeContent !== null || application.coverLetterContent !== null),
   );
   const selectedApplication = applications.find(
     (application) => application.id === selectedApplicationId,
@@ -60,21 +46,27 @@ export function DocumentsList({
   return (
     <div className="flex flex-col gap-4 p-6">
       <div>
-        <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
-        <p className="text-sm text-muted-foreground">{description}</p>
+        <h1 className="text-2xl font-extrabold tracking-tight">Documentos</h1>
+        <p className="text-sm text-muted-foreground">
+          Currículo e carta de apresentação gerados por IA pra cada
+          candidatura — diferente do seu Perfil (currículo mestre), que fica
+          em &quot;Perfil&quot; e alimenta essas gerações.
+        </p>
       </div>
 
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Carregando…</p>
       ) : documents.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{emptyHint}</p>
+        <p className="text-sm text-muted-foreground">
+          Nenhum documento gerado ainda. Gere um currículo a partir de uma
+          candidatura no Job Hub.
+        </p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {documents.map((application) => (
             <DocumentCard
               key={application.id}
               application={application}
-              docType={docType}
               onOpen={() => setSelectedApplicationId(application.id)}
             />
           ))}
