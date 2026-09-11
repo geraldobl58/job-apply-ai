@@ -18,7 +18,7 @@ export function KanbanColumn({
   children,
 }: KanbanColumnProps) {
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+    <div className="flex w-64 min-w-64 flex-none flex-col gap-2.5">
       <div className="flex items-center gap-2 px-1">
         <span className="text-sm font-bold">{title}</span>
         <Badge variant="secondary">{count}</Badge>

@@ -48,6 +48,8 @@ export type JobApplication = {
   resumeContent: ResumeContent | null;
   coverLetterContent: CoverLetterContent | null;
   atsWarnings: string[];
+  sentAt: string | null;
+  respondedAt: string | null;
   createdAt: string;
   updatedAt: string;
 };
