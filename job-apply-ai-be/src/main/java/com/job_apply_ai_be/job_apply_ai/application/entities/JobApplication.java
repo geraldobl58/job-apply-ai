@@ -40,13 +40,25 @@ public class JobApplication {
     @Column(name = "status", nullable = false, length = 30)
     private JobApplicationStatus status;
 
-    /** JSON serializado de ResumeContentDTO — sem jsonb nativo, nao consultamos por dentro dele ainda. */
-    @Column(name = "resume_content", columnDefinition = "TEXT", nullable = false)
-    private String resumeContent;
+    /**
+     * JSON serializado de ResumeContentDTO, um por idioma (SPEC 29). Nao
+     * marcados nullable=false na JPA de proposito — toda geracao preenche os
+     * dois juntos (ver JobApplicationService.generate), mas linhas antigas
+     * migradas antes da SPEC 29 podem ter resumeContentEn nulo ate serem
+     * regeneradas.
+     */
+    @Column(name = "resume_content_pt", columnDefinition = "TEXT")
+    private String resumeContentPt;
 
-    /** JSON serializado de CoverLetterContentDTO (SPEC 07) — null ate a 1a geracao da carta. */
-    @Column(name = "cover_letter_content", columnDefinition = "TEXT")
-    private String coverLetterContent;
+    @Column(name = "resume_content_en", columnDefinition = "TEXT")
+    private String resumeContentEn;
+
+    /** JSON serializado de CoverLetterContentDTO (SPEC 07), um por idioma (SPEC 29) — null ate a 1a geracao da carta. */
+    @Column(name = "cover_letter_content_pt", columnDefinition = "TEXT")
+    private String coverLetterContentPt;
+
+    @Column(name = "cover_letter_content_en", columnDefinition = "TEXT")
+    private String coverLetterContentEn;
 
     @ElementCollection
     @CollectionTable(

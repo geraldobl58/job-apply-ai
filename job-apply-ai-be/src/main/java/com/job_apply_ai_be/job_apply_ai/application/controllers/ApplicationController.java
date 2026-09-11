@@ -8,6 +8,7 @@ import com.job_apply_ai_be.job_apply_ai.application.dto.JobApplicationSearchPara
 import com.job_apply_ai_be.job_apply_ai.application.dto.JobApplicationSortField;
 import com.job_apply_ai_be.job_apply_ai.application.entities.JobApplicationStatus;
 import com.job_apply_ai_be.job_apply_ai.application.services.impl.IApplicationImpl;
+import com.job_apply_ai_be.job_apply_ai.common.enums.Language;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -100,16 +101,20 @@ public class ApplicationController {
         return ResponseEntity.status(HttpStatus.OK).body(applicationService.findAll(params));
     }
 
-    /** Gera e devolve o .docx do curriculo. Disponivel em qualquer status da JobApplication. */
+    /** Gera e devolve o .docx do curriculo, no idioma pedido (default PT). Disponivel em qualquer status da JobApplication. */
     @GetMapping("/{jobId}/resume.docx")
-    public ResponseEntity<byte[]> resumeDocx(@PathVariable UUID jobId) {
-        return docxResponse(applicationService.resumeDocx(jobId));
+    public ResponseEntity<byte[]> resumeDocx(
+            @PathVariable UUID jobId,
+            @RequestParam(defaultValue = "PT") Language lang) {
+        return docxResponse(applicationService.resumeDocx(jobId, lang));
     }
 
-    /** Gera e devolve o .docx da carta de apresentacao. 404 se a carta ainda nao foi gerada. */
+    /** Gera e devolve o .docx da carta de apresentacao, no idioma pedido (default PT). 404 se a carta nesse idioma ainda nao foi gerada. */
     @GetMapping("/{jobId}/cover-letter.docx")
-    public ResponseEntity<byte[]> coverLetterDocx(@PathVariable UUID jobId) {
-        return docxResponse(applicationService.coverLetterDocx(jobId));
+    public ResponseEntity<byte[]> coverLetterDocx(
+            @PathVariable UUID jobId,
+            @RequestParam(defaultValue = "PT") Language lang) {
+        return docxResponse(applicationService.coverLetterDocx(jobId, lang));
     }
 
     private ResponseEntity<byte[]> docxResponse(DocxFileDTO file) {

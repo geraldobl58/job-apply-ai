@@ -16,23 +16,36 @@ import tools.jackson.databind.json.JsonMapper;
 @Mapper(componentModel = "spring")
 public interface IApplicationMapper {
 
-    // resumeContent vem como TEXT (JSON serializado) na entidade; o parse acontece
-    // no @AfterMapping abaixo, porque nao e uma copia de campo direta.
+    // resumeContentPt/En vem como TEXT (JSON serializado) na entidade; o parse
+    // acontece no @AfterMapping abaixo, porque nao e uma copia de campo direta.
     @Mapping(target = "jobId", source = "job.id")
-    @Mapping(target = "resumeContent", ignore = true)
-    @Mapping(target = "coverLetterContent", ignore = true)
+    @Mapping(target = "resumeContentPt", ignore = true)
+    @Mapping(target = "resumeContentEn", ignore = true)
+    @Mapping(target = "coverLetterContentPt", ignore = true)
+    @Mapping(target = "coverLetterContentEn", ignore = true)
     JobApplicationResponseDTO toResponse(JobApplication jobApplication);
 
+    // resumeContentEn e null pra linhas migradas antes da SPEC 29 que ainda nao
+    // foram regeneradas — so faz o parse quando ja tem conteudo salvo, mesma
+    // regra do coverLetterContent* abaixo.
     @AfterMapping
     default void parseResumeContent(JobApplication jobApplication, @MappingTarget JobApplicationResponseDTO response) {
-        response.setResumeContent(deserialize(jobApplication.getResumeContent()));
+        if (jobApplication.getResumeContentPt() != null) {
+            response.setResumeContentPt(deserialize(jobApplication.getResumeContentPt()));
+        }
+        if (jobApplication.getResumeContentEn() != null) {
+            response.setResumeContentEn(deserialize(jobApplication.getResumeContentEn()));
+        }
     }
 
-    // coverLetterContent e null ate a 1a geracao da carta (SPEC 07) — so faz o parse quando ja tem conteudo salvo.
+    // coverLetterContent* e null ate a 1a geracao da carta (SPEC 07) — so faz o parse quando ja tem conteudo salvo.
     @AfterMapping
     default void parseCoverLetterContent(JobApplication jobApplication, @MappingTarget JobApplicationResponseDTO response) {
-        if (jobApplication.getCoverLetterContent() != null) {
-            response.setCoverLetterContent(deserializeCoverLetter(jobApplication.getCoverLetterContent()));
+        if (jobApplication.getCoverLetterContentPt() != null) {
+            response.setCoverLetterContentPt(deserializeCoverLetter(jobApplication.getCoverLetterContentPt()));
+        }
+        if (jobApplication.getCoverLetterContentEn() != null) {
+            response.setCoverLetterContentEn(deserializeCoverLetter(jobApplication.getCoverLetterContentEn()));
         }
     }
 
