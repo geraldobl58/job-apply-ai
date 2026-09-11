@@ -3,6 +3,7 @@ package com.job_apply_ai_be.job_apply_ai.application.services;
 import com.job_apply_ai_be.job_apply_ai.application.dto.ResumeContentDTO;
 import com.job_apply_ai_be.job_apply_ai.application.services.impl.IResumeGenerationImpl;
 import com.job_apply_ai_be.job_apply_ai.common.ai.ClaudeClient;
+import com.job_apply_ai_be.job_apply_ai.common.enums.Language;
 import com.job_apply_ai_be.job_apply_ai.common.exceptions.AiGenerationException;
 import com.job_apply_ai_be.job_apply_ai.job.entities.Job;
 import com.job_apply_ai_be.job_apply_ai.profile.entities.Education;
@@ -23,6 +24,9 @@ public class ResumeGenerationService implements IResumeGenerationImpl {
             e a descricao de uma vaga, reescreva o curriculo do candidato pra essa
             vaga especifica, seguindo estas regras:
 
+            - IDIOMA: escreva TODO o conteudo (headline, summary, skills, bullets,
+              nomes de cargo/instituicao) em %s, traduzindo o que for preciso —
+              independente do idioma dos dados de entrada do perfil ou da vaga.
             - Coluna unica, sem tabelas, sem elementos visuais.
             - Datas no formato MM/yyyy (ex.: "03/2021"). Se o cargo for atual, use "Present" no endDate.
             - Bullets curtos e objetivos, comecando com verbo de acao.
@@ -37,13 +41,21 @@ public class ResumeGenerationService implements IResumeGenerationImpl {
     private final ObjectMapper objectMapper;
 
     @Override
-    public ResumeContentDTO generate(Profile profile, Job job) {
-        String raw = claudeClient.generateJson(SYSTEM_PROMPT, buildUserPrompt(profile, job));
+    public ResumeContentDTO generate(Profile profile, Job job, Language language) {
+        String systemPrompt = SYSTEM_PROMPT.formatted(languageLabel(language));
+        String raw = claudeClient.generateJson(systemPrompt, buildUserPrompt(profile, job));
         try {
             return objectMapper.readValue(raw, ResumeContentDTO.class);
         } catch (JacksonException ex) {
             throw new AiGenerationException("Nao foi possivel interpretar o curriculo gerado pela IA: " + ex.getMessage());
         }
+    }
+
+    private String languageLabel(Language language) {
+        return switch (language) {
+            case PT -> "PORTUGUES (pt-BR)";
+            case EN -> "ENGLISH (en-US)";
+        };
     }
 
     private String buildUserPrompt(Profile profile, Job job) {

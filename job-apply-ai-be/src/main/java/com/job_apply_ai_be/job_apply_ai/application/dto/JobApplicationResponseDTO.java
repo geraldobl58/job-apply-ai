@@ -12,8 +12,10 @@ public class JobApplicationResponseDTO {
     private UUID id;
     private UUID jobId;
     private JobApplicationStatus status;
-    private ResumeContentDTO resumeContent;
-    private CoverLetterContentDTO coverLetterContent;
+    private ResumeContentDTO resumeContentPt;
+    private ResumeContentDTO resumeContentEn;
+    private CoverLetterContentDTO coverLetterContentPt;
+    private CoverLetterContentDTO coverLetterContentEn;
     private List<String> atsWarnings;
     private LocalDateTime sentAt;
     private LocalDateTime respondedAt;

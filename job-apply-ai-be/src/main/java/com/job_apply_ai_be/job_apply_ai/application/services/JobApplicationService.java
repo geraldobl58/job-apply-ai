@@ -18,6 +18,7 @@ import com.job_apply_ai_be.job_apply_ai.application.services.impl.ICoverLetterDo
 import com.job_apply_ai_be.job_apply_ai.application.services.impl.ICoverLetterGenerationImpl;
 import com.job_apply_ai_be.job_apply_ai.application.services.impl.IResumeDocxImpl;
 import com.job_apply_ai_be.job_apply_ai.application.services.impl.IResumeGenerationImpl;
+import com.job_apply_ai_be.job_apply_ai.common.enums.Language;
 import com.job_apply_ai_be.job_apply_ai.common.exceptions.AiGenerationException;
 import com.job_apply_ai_be.job_apply_ai.common.exceptions.ApiException;
 import com.job_apply_ai_be.job_apply_ai.common.exceptions.InvalidStatusTransitionException;
@@ -65,14 +66,18 @@ public class JobApplicationService implements IApplicationImpl {
                         "No Profile found — cadastre um perfil antes de gerar um curriculo"
                 ));
 
-        ResumeContentDTO content = resumeGenerationService.generate(profile, job);
-        List<String> warnings = AtsChecklistValidator.validate(content, job, profile);
+        // SPEC 29: gera as duas versoes de idioma juntas (2 chamadas a Claude) —
+        // o usuario nao deveria ter que regenerar so pra trocar de idioma depois.
+        ResumeContentDTO contentPt = resumeGenerationService.generate(profile, job, Language.PT);
+        ResumeContentDTO contentEn = resumeGenerationService.generate(profile, job, Language.EN);
+        List<String> warnings = AtsChecklistValidator.validate(contentPt, job, profile);
 
         // orElseGet: mesma JobApplication se a vaga ja tinha uma (regenera), nova se nao tinha.
         JobApplication jobApplication = jobApplicationRepository.findByJobId(jobId).orElseGet(JobApplication::new);
         jobApplication.setJob(job);
         jobApplication.setStatus(JobApplicationStatus.GENERATED);
-        jobApplication.setResumeContent(serialize(content));
+        jobApplication.setResumeContentPt(serialize(contentPt));
+        jobApplication.setResumeContentEn(serialize(contentEn));
 
         // @ElementCollection: clear + addAll, nunca trocar a instancia da lista (mesmo padrao do Profile.skills).
         jobApplication.getAtsWarnings().clear();
@@ -94,8 +99,10 @@ public class JobApplicationService implements IApplicationImpl {
                         "No Profile found — cadastre um perfil antes de gerar uma carta de apresentacao"
                 ));
 
-        CoverLetterContentDTO content = coverLetterGenerationService.generate(profile, jobApplication.getJob());
-        jobApplication.setCoverLetterContent(serialize(content));
+        CoverLetterContentDTO contentPt = coverLetterGenerationService.generate(profile, jobApplication.getJob(), Language.PT);
+        CoverLetterContentDTO contentEn = coverLetterGenerationService.generate(profile, jobApplication.getJob(), Language.EN);
+        jobApplication.setCoverLetterContentPt(serialize(contentPt));
+        jobApplication.setCoverLetterContentEn(serialize(contentEn));
 
         return applicationMapper.toResponse(jobApplicationRepository.saveAndFlush(jobApplication));
     }
@@ -220,10 +227,16 @@ public class JobApplicationService implements IApplicationImpl {
 
     @Override
     @Transactional(readOnly = true)
-    public DocxFileDTO resumeDocx(UUID jobId) {
+    public DocxFileDTO resumeDocx(UUID jobId, Language language) {
         JobApplication jobApplication = findJobApplicationOrThrow(jobId);
+        String resumeJson = language == Language.EN ? jobApplication.getResumeContentEn() : jobApplication.getResumeContentPt();
+        if (resumeJson == null) {
+            throw new NotFoundResourceException(
+                    "Resume for job '" + jobId + "' in language '" + language + "' not found — gere o curriculo antes de exportar"
+            );
+        }
         Profile profile = findProfileOrThrow();
-        ResumeContentDTO content = deserializeResume(jobApplication.getResumeContent());
+        ResumeContentDTO content = deserializeResume(resumeJson);
 
         byte[] docx = resumeDocxService.render(content, profile, jobApplication.getJob());
         String filename = FilenameSanitizer.forResume(profile, jobApplication.getJob());
@@ -232,15 +245,18 @@ public class JobApplicationService implements IApplicationImpl {
 
     @Override
     @Transactional(readOnly = true)
-    public DocxFileDTO coverLetterDocx(UUID jobId) {
+    public DocxFileDTO coverLetterDocx(UUID jobId, Language language) {
         JobApplication jobApplication = findJobApplicationOrThrow(jobId);
-        if (jobApplication.getCoverLetterContent() == null) {
+        String coverLetterJson = language == Language.EN
+                ? jobApplication.getCoverLetterContentEn()
+                : jobApplication.getCoverLetterContentPt();
+        if (coverLetterJson == null) {
             throw new NotFoundResourceException(
-                    "Cover letter for job '" + jobId + "' not found — gere a carta antes de exportar"
+                    "Cover letter for job '" + jobId + "' in language '" + language + "' not found — gere a carta antes de exportar"
             );
         }
         Profile profile = findProfileOrThrow();
-        CoverLetterContentDTO content = deserializeCoverLetter(jobApplication.getCoverLetterContent());
+        CoverLetterContentDTO content = deserializeCoverLetter(coverLetterJson);
 
         byte[] docx = coverLetterDocxService.render(content, profile, jobApplication.getJob());
         String filename = FilenameSanitizer.forCoverLetter(profile, jobApplication.getJob());

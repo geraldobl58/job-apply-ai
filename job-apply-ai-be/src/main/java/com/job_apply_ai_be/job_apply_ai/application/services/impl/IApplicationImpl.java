@@ -5,6 +5,7 @@ import com.job_apply_ai_be.job_apply_ai.application.dto.BatchApprovalResultDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.DocxFileDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.JobApplicationResponseDTO;
 import com.job_apply_ai_be.job_apply_ai.application.dto.JobApplicationSearchParamsDTO;
+import com.job_apply_ai_be.job_apply_ai.common.enums.Language;
 import org.springframework.data.domain.Page;
 
 import java.util.UUID;
@@ -41,9 +42,9 @@ public interface IApplicationImpl {
     /** Lista as JobApplications paginadas; status == null devolve todas, senao filtra por esse status. */
     Page<JobApplicationResponseDTO> findAll(JobApplicationSearchParamsDTO params);
 
-    /** Gera o .docx do curriculo. 404 sem JobApplication. */
-    DocxFileDTO resumeDocx(UUID jobId);
+    /** Gera o .docx do curriculo no idioma pedido. 404 sem JobApplication ou se esse idioma ainda nao foi gerado. */
+    DocxFileDTO resumeDocx(UUID jobId, Language language);
 
-    /** Gera o .docx da carta de apresentacao. 404 sem JobApplication ou se a carta ainda nao foi gerada. */
-    DocxFileDTO coverLetterDocx(UUID jobId);
+    /** Gera o .docx da carta de apresentacao no idioma pedido. 404 sem JobApplication ou se a carta nesse idioma ainda nao foi gerada. */
+    DocxFileDTO coverLetterDocx(UUID jobId, Language language);
 }
