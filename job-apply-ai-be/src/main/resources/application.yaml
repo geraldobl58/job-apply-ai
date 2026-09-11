@@ -46,9 +46,19 @@ collector:
       - rdstation
       - indicacoesifoodinterno
       - quintoandar
+      - vtex
+      - gympass
+      - ebanx
+      - bitso
+      - arenaim
+      - charterup
+      - webflow
+      - brex
   lever:
     boards:
-      - leverdemo
+      - dlocal
+      - kavak
+      - luxurypresence
 
 # Geracao de curriculo por vaga via API da Claude (SPEC 06).
 claude:
