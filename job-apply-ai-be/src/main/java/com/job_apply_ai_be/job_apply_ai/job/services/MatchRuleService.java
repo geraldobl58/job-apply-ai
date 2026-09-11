@@ -13,7 +13,12 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class MatchRuleService implements IMatchRuleImpl {
-    private static final int DEFAULT_THRESHOLD_PERCENTAGE = 50;
+    // 50% foi o valor inicial do roadmap, mas na pratica nenhuma vaga real chega
+    // perto disso quando o Profile tem uma stack ampla (ver MatchService: o
+    // denominador e o total de skills do perfil, nao so as relevantes pra vaga).
+    // 10% e o ponto real observado que ja filtra a maioria do ruido sem esconder
+    // tudo (SPEC 33 — expansao de fontes revelou o problema).
+    private static final int DEFAULT_THRESHOLD_PERCENTAGE = 10;
 
     private final MatchRuleRepository matchRuleRepository;
     private final IMatchRuleMapper matchRuleMapper;
