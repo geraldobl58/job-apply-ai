@@ -177,7 +177,7 @@ vagas (`jobs.lever.co/`**`netflix`** ou `boards.greenhouse.io/`**`stripe`**).
 "duplicates":621}`. Descrições sem nenhuma tag ou entidade HTML residual.
 
 ### Fase 3 — Matching/Score ✅ concluída
-- [x] `MatchRule` — entidade com o limiar configurável (padrão 50%), single-user (`MatchRuleController`/`MatchRuleService`)
+- [x] `MatchRule` — entidade com o limiar configurável (padrão **10%**, ajustado na SPEC 34 — ver nota abaixo), single-user (`MatchRuleController`/`MatchRuleService`)
 - [x] `MatchService` (`IMatchImpl`) — cruza `Profile.skills` com `Job.description` via `SkillNormalizer`, grava em `Job.matchScore`
 - [x] Matching roda na coleta (`JobCollectorService`) e sob demanda (`POST /api/v1/job/match` → `recalculateScores()`)
 - [x] `GET /api/v1/job?minScore=X` — filtro por score; sem `minScore`, usa o limiar do `MatchRule` como default (`JobService.findAll`)
@@ -186,6 +186,8 @@ vagas (`jobs.lever.co/`**`netflix`** ou `boards.greenhouse.io/`**`stripe`**).
 **Decisão tomada:** `matchScore` mora só em `Job` — a `Candidatura` (feature `application`) não duplica o campo.
 
 **Sobre o item 5 original ("descarte automático abaixo do limiar"):** não foi implementado como exclusão física. Em vez disso, `findAll` já filtra pelo limiar por padrão — vagas abaixo do score simplesmente não aparecem na listagem principal, mas continuam no banco (reversível se o limiar mudar). Decisão consciente: descartar de verdade perderia vagas que voltariam a ficar acima do limiar se o perfil for atualizado.
+
+**Problema conhecido na fórmula (SPEC 34):** `MatchService.calculateScore` divide pelo total de skills do **Profile**, não pelas skills relevantes daquela vaga especifica. Com um Profile de stack ampla (34 skills em Set/2026), nenhuma vaga individual chega perto de 50% — o máximo observado nas 1368 vagas reais do banco foi 22.8%. O limiar padrão foi baixado de 50% pra 10% como fix pontual (SPEC 34); a fórmula em si (base errada no denominador) continua a mesma e pode precisar de revisão se o Profile crescer ainda mais em diversidade — candidato: basear o % nas skills que aparecem na descrição da vaga, não no tamanho do Profile inteiro.
 
 ### Fase 4 — Geração de conteúdo ✅ concluída
 - [x] Integração com API da Claude (`common/ai/ClaudeClient`)
@@ -201,9 +203,10 @@ vagas (`jobs.lever.co/`**`netflix`** ou `boards.greenhouse.io/`**`stripe`**).
 - [x] Transições manuais `mark-sent`/`mark-responded` com timestamp (SPEC 12) — sem envio automatizado real (fora de escopo: candidaturas são enviadas manualmente pelo site da empresa, o app só rastreia)
 - [x] Atualização de status e histórico (`JobApplicationStatus`, colunas "Enviada"/"Respondida" no Job Hub)
 
-### Fase 7 — Expansão (futuro, não iniciada)
-- Avaliar scraping de LinkedIn com mitigação de risco
-- Outras fontes de vaga
+### Fase 7 — Expansão (em andamento)
+- [x] Mais boards reais além dos 4 iniciais (SPEC 33): Greenhouse `vtex`, `gympass`, `ebanx`, `bitso`, `arenaim`, `charterup`, `webflow`, `brex`; Lever `dlocal`, `kavak`, `luxurypresence` (substituindo o placeholder `leverdemo`) — cada board validado direto contra a API pública antes de entrar na config
+- [ ] Avaliar scraping de LinkedIn com mitigação de risco
+- [ ] Outras fontes de vaga / outros ATS (Ashby, Workable, SmartRecruiters — nenhum avaliado ainda)
 
 ### Fase 8 — Answer Library ✅ concluída
 - [x] Entidade `AnswerLibraryItem` (pergunta/resposta padrão de formulário), CRUD completo (SPEC 13)
@@ -225,7 +228,7 @@ Coisas que estão assim de propósito, com o momento certo de resolver.
 |---|---|---|
 | **API sem autenticação** | Não há `spring-boot-starter-security` no pom, então o bloco `spring.security.oauth2` do `application.yaml` é inerte e o Keycloak sobe sem ser usado. Qualquer um na rede acessa a API | Decisão do dono: uso local não precisa. **Obrigatório antes de qualquer deploy** (Railway/Render) |
 | **`ddl-auto: update`** | O Hibernate cria e altera tabelas sozinho. Ele **adiciona** colunas mas nunca **remove** — foi exatamente isso que causou o `null value in column "education" violates not-null` quando o `Profile` foi reestruturado | Trocar por Flyway antes do primeiro deploy, ou assim que der preguiça de dropar o schema à mão |
-| **Sem testes automatizados** | Tudo verificado via `curl`. O pom já tem Testcontainers + JUnit configurados, só falta escrever | Era "antes da Fase 4" — Fase 4 (geração por IA) já foi concluída sem testes, então o prazo já passou. Prioridade alta agora, já que cada bug de regressão na geração custa uma chamada paga à API |
+| **Testes automatizados** | SPEC 32 (camada de serviço) + SPEC 35 (`JobController`/`ProfileController` com Postgres real) + SPEC 36 (`ApplicationController` e `MockInterviewController` com Postgres real, `ClaudeClient`/`GptInterviewClient` mockados via `@MockitoBean` — cobre o ciclo de vida completo da candidatura, incluindo o `IApplicationMapper`/`IMockInterviewMapper` reais, não mockados). 82 testes no total, nenhum gasta chamada paga à API | Cobertura considerada suficiente por ora. Falta apenas: `JobCollectorService` (scraping real do Greenhouse/Lever) e o scheduler (`JobCollectionScheduler`) — menor prioridade, mudam pouco |
 | **`.env` esteve versionado** | Corrigido: `.env` saiu do índice do git, entrou no `.gitignore`, e existe um `.env.example` de molde. **O histórico ainda contém os valores antigos** | Se o repositório for público algum dia, trocar as senhas (elas continuam legíveis em commits anteriores) |
 | **Coleta síncrona** | `POST /collect` segura a requisição até acabar (~3s pra 621 vagas). Aceitável hoje | Se passar de ~10 boards, virar `@Async` e devolver 202 |
 
