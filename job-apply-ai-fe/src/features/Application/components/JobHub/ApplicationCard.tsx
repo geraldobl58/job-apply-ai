@@ -22,7 +22,8 @@ type ApplicationCardProps = {
   application: JobApplication;
   onOpen: () => void;
   primaryAction?: { label: string; onClick: () => void; loading?: boolean };
-  onDiscard: () => void;
+  /** Omitido pra candidaturas já descartadas — não há o que descartar de novo. */
+  onDiscard?: () => void;
   discardLoading?: boolean;
   selectable?: boolean;
   selected?: boolean;
@@ -82,29 +83,33 @@ export function ApplicationCard({
         </div>
       ) : null}
 
-      <div className="flex items-center gap-2">
-        {primaryAction && (
-          <Button
-            type="button"
-            size="sm"
-            className="flex-1"
-            disabled={primaryAction.loading}
-            onClick={primaryAction.onClick}
-          >
-            {primaryAction.label}
-            <ArrowRightIcon className="size-3.5" />
-          </Button>
-        )}
-        <Button
-          type="button"
-          size="icon"
-          variant="ghost"
-          disabled={discardLoading}
-          onClick={onDiscard}
-        >
-          <Trash2Icon className="size-4" />
-        </Button>
-      </div>
+      {(primaryAction || onDiscard) && (
+        <div className="flex items-center gap-2">
+          {primaryAction && (
+            <Button
+              type="button"
+              size="sm"
+              className="flex-1"
+              disabled={primaryAction.loading}
+              onClick={primaryAction.onClick}
+            >
+              {primaryAction.label}
+              <ArrowRightIcon className="size-3.5" />
+            </Button>
+          )}
+          {onDiscard && (
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              disabled={discardLoading}
+              onClick={onDiscard}
+            >
+              <Trash2Icon className="size-4" />
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

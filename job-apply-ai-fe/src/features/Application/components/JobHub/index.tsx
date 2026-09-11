@@ -111,7 +111,10 @@ export function JobHub() {
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Carregando…</p>
       ) : (
-        <div className="flex gap-4 overflow-x-auto pb-2">
+        <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2">
+          {/* scroll-snap: cada coluna "encaixa" ao rolar, em vez de parar em
+              qualquer ponto — a rolagem horizontal de 5-6 colunas fica mais
+              previsível de navegar, tanto no trackpad quanto no mobile. */}
           <KanbanColumn
             title="Gerado"
             count={columns.GENERATED.length}
@@ -237,12 +240,13 @@ export function JobHub() {
               emptyHint="Nenhuma candidatura descartada."
             >
               {columns.DISCARDED.map((application) => (
+                // Sem onDiscard aqui: já está descartada, re-descartar não
+                // muda nada — o botão de lixeira só confundia (parecia não
+                // fazer nada ao clicar).
                 <ApplicationCard
                   key={application.id}
                   application={application}
                   onOpen={() => setSelectedApplicationId(application.id)}
-                  onDiscard={() => discard.mutate(application.jobId)}
-                  discardLoading={discard.isPending}
                 />
               ))}
             </KanbanColumn>
