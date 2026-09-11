@@ -177,7 +177,7 @@ vagas (`jobs.lever.co/`**`netflix`** ou `boards.greenhouse.io/`**`stripe`**).
 "duplicates":621}`. Descrições sem nenhuma tag ou entidade HTML residual.
 
 ### Fase 3 — Matching/Score ✅ concluída
-- [x] `MatchRule` — entidade com o limiar configurável (padrão **10%**, ajustado na SPEC 34 — ver nota abaixo), single-user (`MatchRuleController`/`MatchRuleService`)
+- [x] `MatchRule` — entidade com o limiar configurável (padrão **30%**, ajustado na SPEC 34 e de novo na SPEC 38 — ver nota abaixo), single-user (`MatchRuleController`/`MatchRuleService`)
 - [x] `MatchService` (`IMatchImpl`) — cruza `Profile.skills` com `Job.description` via `SkillNormalizer`, grava em `Job.matchScore`
 - [x] Matching roda na coleta (`JobCollectorService`) e sob demanda (`POST /api/v1/job/match` → `recalculateScores()`)
 - [x] `GET /api/v1/job?minScore=X` — filtro por score; sem `minScore`, usa o limiar do `MatchRule` como default (`JobService.findAll`)
@@ -187,7 +187,7 @@ vagas (`jobs.lever.co/`**`netflix`** ou `boards.greenhouse.io/`**`stripe`**).
 
 **Sobre o item 5 original ("descarte automático abaixo do limiar"):** não foi implementado como exclusão física. Em vez disso, `findAll` já filtra pelo limiar por padrão — vagas abaixo do score simplesmente não aparecem na listagem principal, mas continuam no banco (reversível se o limiar mudar). Decisão consciente: descartar de verdade perderia vagas que voltariam a ficar acima do limiar se o perfil for atualizado.
 
-**Problema conhecido na fórmula (SPEC 34):** `MatchService.calculateScore` divide pelo total de skills do **Profile**, não pelas skills relevantes daquela vaga especifica. Com um Profile de stack ampla (34 skills em Set/2026), nenhuma vaga individual chega perto de 50% — o máximo observado nas 1368 vagas reais do banco foi 22.8%. O limiar padrão foi baixado de 50% pra 10% como fix pontual (SPEC 34); a fórmula em si (base errada no denominador) continua a mesma e pode precisar de revisão se o Profile crescer ainda mais em diversidade — candidato: basear o % nas skills que aparecem na descrição da vaga, não no tamanho do Profile inteiro.
+**Fórmula corrigida (SPEC 38):** `MatchService.calculateScore` dividia pelo total de skills do **Profile** — com um Profile de stack ampla (34 skills), nenhuma vaga individual chegava perto de 50% (máximo real observado: 22.8%, SPEC 34). Corrigido com um teto de 10 no denominador (`RELEVANT_SKILLS_CAP`, aproximação de quantas skills uma vaga costuma pedir) — o score passa a refletir "cobri a maior parte do que essa vaga pede", não "cobri minha stack inteira". Máximo real subiu pra 80% depois do recálculo; limiar padrão reajustado de 10% pra 30% (SPEC 38) pra manter um corte administrável (48 de 1368 vagas reais).
 
 ### Fase 4 — Geração de conteúdo ✅ concluída
 - [x] Integração com API da Claude (`common/ai/ClaudeClient`)
@@ -205,8 +205,9 @@ vagas (`jobs.lever.co/`**`netflix`** ou `boards.greenhouse.io/`**`stripe`**).
 
 ### Fase 7 — Expansão (em andamento)
 - [x] Mais boards reais além dos 4 iniciais (SPEC 33): Greenhouse `vtex`, `gympass`, `ebanx`, `bitso`, `arenaim`, `charterup`, `webflow`, `brex`; Lever `dlocal`, `kavak`, `luxurypresence` (substituindo o placeholder `leverdemo`) — cada board validado direto contra a API pública antes de entrar na config
+- [x] `JobSource` tinha 8 valores de um scaffolding inicial sem client nenhum (`JOBOT`, `VAGASPJ`, `OSTRIDER`/Strider, `GUN`/Gun.io, `XTEAM`, `ARC`/Arc.dev, `UPWORK`, `WELLFOUND`) — pesquisado um por um (SPEC 37): nenhum tem API pública aberta no molde do Greenhouse/Lever. `VAGASPJ` (board brasileiro) e `WELLFOUND` foram checados a fundo — o primeiro não expõe API, o segundo teve a API antiga (AngelList) desativada e só sobra scraping de HTML por terceiros (mesmo risco do LinkedIn abaixo). Removidos do enum.
 - [ ] Avaliar scraping de LinkedIn com mitigação de risco
-- [ ] Outras fontes de vaga / outros ATS (Ashby, Workable, SmartRecruiters — nenhum avaliado ainda)
+- [ ] Outras fontes de vaga / outros ATS com API pública real e não avaliada ainda: Ashby (`api.ashbyhq.com/posting-api`), Workable, SmartRecruiters, Comeet
 
 ### Fase 8 — Answer Library ✅ concluída
 - [x] Entidade `AnswerLibraryItem` (pergunta/resposta padrão de formulário), CRUD completo (SPEC 13)
