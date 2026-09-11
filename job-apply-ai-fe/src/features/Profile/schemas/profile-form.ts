@@ -98,3 +98,70 @@ export function toProfilePayload(values: ProfileFormValues): ProfilePayload {
     })),
   };
 }
+
+/**
+ * Inverso de `toProfilePayload` — usado quando o backend devolve um
+ * `ProfilePayload` já pronto (parse de currículo em PDF, SPEC 25) e o form
+ * precisa ser populado com ele via `form.reset(...)`. `current` é derivado
+ * de `endDate` ausente, mesma regra do backend (ver ExperienceResponseDTO).
+ */
+export function fromProfilePayload(payload: ProfilePayload): ProfileFormValues {
+  return {
+    name: payload.name ?? "",
+    email: payload.email ?? "",
+    headline: payload.headline ?? "",
+    location: payload.location ?? "",
+    phone: payload.phone ?? "",
+    linkedinUrl: payload.linkedinUrl ?? "",
+    githubUrl: payload.githubUrl ?? "",
+    portfolioUrl: payload.portfolioUrl ?? "",
+    description: payload.description ?? "",
+    skills: payload.skills?.length ? payload.skills : [""],
+    experiences: payload.experiences?.length
+      ? payload.experiences.map((experience) => ({
+          title: experience.title ?? "",
+          company: experience.company ?? "",
+          location: experience.location ?? "",
+          workMode: experience.workMode ?? undefined,
+          startDate: experience.startDate ?? "",
+          endDate: experience.endDate ?? "",
+          current: !experience.endDate,
+          responsibilities: experience.responsibilities?.length
+            ? experience.responsibilities
+            : [""],
+        }))
+      : [
+          {
+            title: "",
+            company: "",
+            location: "",
+            workMode: undefined,
+            startDate: "",
+            endDate: "",
+            current: false,
+            responsibilities: [""],
+          },
+        ],
+    educations: payload.educations?.length
+      ? payload.educations.map((education) => ({
+          institution: education.institution ?? "",
+          degree: education.degree ?? "",
+          fieldOfStudy: education.fieldOfStudy ?? "",
+          startDate: education.startDate ?? "",
+          endDate: education.endDate ?? "",
+          inProgress: education.inProgress ?? false,
+          description: education.description ?? "",
+        }))
+      : [
+          {
+            institution: "",
+            degree: "",
+            fieldOfStudy: "",
+            startDate: "",
+            endDate: "",
+            inProgress: false,
+            description: "",
+          },
+        ],
+  };
+}

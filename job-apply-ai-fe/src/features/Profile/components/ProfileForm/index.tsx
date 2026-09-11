@@ -16,9 +16,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCreateProfile } from "../../hooks/use-create-profile";
 import { useProfileForm } from "../../hooks/use-profile-form";
 import { useUpdateProfile } from "../../hooks/use-update-profile";
+import { fromProfilePayload } from "../../schemas/profile-form";
 import type { Profile } from "../../types";
 import { EducationFields } from "./EducationFields";
 import { ExperienceFields } from "./ExperienceFields";
+import { ImportResumeButton } from "./ImportResumeButton";
 
 type ProfileFormProps = {
   profile?: Profile;
@@ -53,8 +55,11 @@ export function ProfileForm({ profile }: ProfileFormProps) {
     <Form {...form}>
       <form onSubmit={onSubmit} className="flex flex-col gap-6">
         <Card>
-          <CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Dados pessoais</CardTitle>
+            <ImportResumeButton
+              onParsed={(payload) => form.reset(fromProfilePayload(payload))}
+            />
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <FormField
