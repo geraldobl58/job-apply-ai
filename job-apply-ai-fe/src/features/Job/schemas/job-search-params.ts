@@ -9,19 +9,7 @@ export const jobSortFieldOptions = [
 
 export const sortDirectionOptions = ["ASC", "DESC"] as const;
 
-export const jobSourceOptions = [
-  "GREENHOUSE",
-  "LEVER",
-  "JOBOT",
-  "VAGASPJ",
-  "OSTRIDER",
-  "GUN",
-  "XTEAM",
-  "ARC",
-  "UPWORK",
-  "WELLFOUND",
-  "MANUAL",
-] as const;
+export const jobSourceOptions = ["GREENHOUSE", "LEVER", "MANUAL"] as const;
 
 export const workModeOptions = ["REMOTE", "HYBRID", "ONSITE"] as const;
 

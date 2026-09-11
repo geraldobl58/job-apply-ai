@@ -28,7 +28,9 @@ export function JobSearch({
   const { jobs, page, isLoading, error, refetch } = useJobs({
     page: filters.page,
     size: 20,
-    sortBy: "CREATED_AT",
+    // Match % primeiro, não data de coleta — senão o board coletado por
+    // último domina o topo da lista, relevante ou não.
+    sortBy: "MATCH_SCORE",
     direction: "DESC",
     company: filters.company || undefined,
     location: filters.location || undefined,

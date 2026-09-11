@@ -14,11 +14,15 @@ import { StatCard } from "./StatCard";
 
 export function DashboardOverview() {
   const { profile, isLoading: isLoadingProfile } = useProfiles();
+  // minScore: 0 explícito — sem isso o backend aplica o limiar do MatchRule
+  // por default, e "Vagas coletadas" mostraria só as que passam do filtro,
+  // não o total real coletado.
   const { page: allJobsPage, isLoading: isLoadingJobs } = useJobs({
     page: 0,
     size: 1,
     sortBy: "CREATED_AT",
     direction: "DESC",
+    minScore: 0,
   });
   const { page: savedJobsPage, isLoading: isLoadingSaved } = useJobs({
     page: 0,
@@ -26,6 +30,7 @@ export function DashboardOverview() {
     sortBy: "CREATED_AT",
     direction: "DESC",
     saved: true,
+    minScore: 0,
   });
   const { applications, isLoading: isLoadingApplications } = useApplications({
     page: 0,
