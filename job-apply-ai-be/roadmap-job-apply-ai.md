@@ -95,8 +95,10 @@ com.job_apply_ai_be.job_apply_ai/
 │   └── services/       IJobImpl + JobService
 │                       IJobCollectorImpl + JobCollectorService
 │
-├── application/                ← Candidatura, depois
+├── application/                ✅ fechado (Candidatura: geração, aprovação, envio/tracking)
 │   └── (mesmo padrão do profile)
+│
+├── mockinterview/              ✅ fechado (Fase 10)
 │
 └── JobApplyAiApplication       (@EnableScheduling)
 ```
@@ -174,53 +176,46 @@ vagas (`jobs.lever.co/`**`netflix`** ou `boards.greenhouse.io/`**`stripe`**).
 3 descartadas por virem sem descrição). Segunda rodada: `{"fetched":621,"created":0,
 "duplicates":621}`. Descrições sem nenhuma tag ou entidade HTML residual.
 
-### Fase 3 — Matching/Score (próximos passos)
-1. `MatchRule` — entidade com o limiar configurável (padrão 50%), single-user
-2. `MatchService` em `job/services/` — cruza `Profile.skills` com `Job.description`,
-   grava o resultado em `Job.matchScore`
-3. Rodar o matching logo depois da coleta (o `JobCollectorService` já devolve quantas
-   vagas novas entraram) e também sob demanda quando o perfil mudar
-4. `GET /api/v1/job?minScore=X` — filtro por score
-5. Descarte automático abaixo do limiar
+### Fase 3 — Matching/Score ✅ concluída
+- [x] `MatchRule` — entidade com o limiar configurável (padrão 50%), single-user (`MatchRuleController`/`MatchRuleService`)
+- [x] `MatchService` (`IMatchImpl`) — cruza `Profile.skills` com `Job.description` via `SkillNormalizer`, grava em `Job.matchScore`
+- [x] Matching roda na coleta (`JobCollectorService`) e sob demanda (`POST /api/v1/job/match` → `recalculateScores()`)
+- [x] `GET /api/v1/job?minScore=X` — filtro por score; sem `minScore`, usa o limiar do `MatchRule` como default (`JobService.findAll`)
+- `SkillNormalizer` cobre a normalização (lowercase, pontuação) citada abaixo
 
-**Decisão pendente:** o `matchScore` hoje mora em `Job`. Como o app é single-user (um
-`Profile` só), isso funciona e é mais simples. Se a `Candidatura` da Fase 5 também tiver
-score, escolher **um** dos dois lugares antes de duplicar a informação.
+**Decisão tomada:** `matchScore` mora só em `Job` — a `Candidatura` (feature `application`) não duplica o campo.
 
-**Cuidado com a normalização de skills:** `"React.js"` no perfil não bate com `"ReactJS"` na
-vaga por comparação literal. Precisa de um passo de normalização (lowercase, tirar pontuação,
-tabela de sinônimos) antes de comparar.
+**Sobre o item 5 original ("descarte automático abaixo do limiar"):** não foi implementado como exclusão física. Em vez disso, `findAll` já filtra pelo limiar por padrão — vagas abaixo do score simplesmente não aparecem na listagem principal, mas continuam no banco (reversível se o limiar mudar). Decisão consciente: descartar de verdade perderia vagas que voltariam a ficar acima do limiar se o perfil for atualizado.
 
-### Fase 4 — Geração de conteúdo
-- Integração com API da Claude
-- Geração de currículo otimizado por vaga
-- Geração de carta de apresentação
-- Validação automática do checklist de ATS
+### Fase 4 — Geração de conteúdo ✅ concluída
+- [x] Integração com API da Claude (`common/ai/ClaudeClient`)
+- [x] Geração de currículo otimizado por vaga, em PT e EN (`ResumeGenerationService`, SPEC 30)
+- [x] Geração de carta de apresentação, em PT e EN (`CoverLetterGenerationService`, SPEC 07 + SPEC 30)
+- [x] Validação automática do checklist de ATS (`AtsChecklistValidator`, SPEC 06)
 
-### Fase 5 — Fila de aprovação
-- UI para revisar, editar ou descartar candidaturas geradas
-- Aprovação em lote
+### Fase 5 — Fila de aprovação ✅ concluída
+- [x] UI pra revisar, editar (via regeração) ou descartar candidaturas geradas (`ApplicationDetailSheet`, `JobHub`)
+- [x] Aprovação em lote (`POST /api/v1/application/approve-batch`)
 
-### Fase 6 — Envio e tracking
-- Envio automatizado das candidaturas aprovadas
-- Atualização de status e histórico
+### Fase 6 — Envio e tracking ✅ concluída
+- [x] Transições manuais `mark-sent`/`mark-responded` com timestamp (SPEC 12) — sem envio automatizado real (fora de escopo: candidaturas são enviadas manualmente pelo site da empresa, o app só rastreia)
+- [x] Atualização de status e histórico (`JobApplicationStatus`, colunas "Enviada"/"Respondida" no Job Hub)
 
-### Fase 7 — Expansão (futuro)
+### Fase 7 — Expansão (futuro, não iniciada)
 - Avaliar scraping de LinkedIn com mitigação de risco
 - Outras fontes de vaga
 
-### Fase 8 — Answer Library
-- Entidade `AnswerLibraryItem` (pergunta/resposta padrão de formulário)
-- Reutilizado no preenchimento automático de candidaturas
+### Fase 8 — Answer Library ✅ concluída
+- [x] Entidade `AnswerLibraryItem` (pergunta/resposta padrão de formulário), CRUD completo (SPEC 13)
 
-### Fase 9 — Application Kits (painel de candidaturas)
-- Tela que lista `Candidatura` com status, currículo e carta vinculados (equivalente ao "Job Hub" do aiApply)
-- Botão de envio em massa das aprovadas
+### Fase 9 — Application Kits (painel de candidaturas) ✅ concluída
+- [x] Job Hub: lista `Candidatura` com status (Kanban), currículo e carta vinculados
+- [x] Tela "Documentos" unificada (currículo + carta por vaga, SPEC 24)
 
-### Fase 10 — Mock Interview (GPT)
-- Cliente `GptInterviewClient` em `common/ai/` — serviço separado do Claude, só pra prática de entrevista
-- Sessão de mock interview vinculada a uma `Vaga` (perguntas contextualizadas pela descrição real)
-- Sem custo: usar tier gratuito/chave própria da OpenAI
+### Fase 10 — Mock Interview (GPT) ✅ concluída
+- [x] Cliente `GptInterviewClient` em `common/ai/` — serviço separado do Claude, só pra prática de entrevista (SPEC 14)
+- [x] Sessão de mock interview vinculada a uma `Vaga` (perguntas contextualizadas pela descrição real)
+- [x] Sem custo: usar tier gratuito/chave própria da OpenAI
 
 ## Dívida técnica consciente
 
@@ -230,7 +225,7 @@ Coisas que estão assim de propósito, com o momento certo de resolver.
 |---|---|---|
 | **API sem autenticação** | Não há `spring-boot-starter-security` no pom, então o bloco `spring.security.oauth2` do `application.yaml` é inerte e o Keycloak sobe sem ser usado. Qualquer um na rede acessa a API | Decisão do dono: uso local não precisa. **Obrigatório antes de qualquer deploy** (Railway/Render) |
 | **`ddl-auto: update`** | O Hibernate cria e altera tabelas sozinho. Ele **adiciona** colunas mas nunca **remove** — foi exatamente isso que causou o `null value in column "education" violates not-null` quando o `Profile` foi reestruturado | Trocar por Flyway antes do primeiro deploy, ou assim que der preguiça de dropar o schema à mão |
-| **Sem testes automatizados** | Tudo verificado via `curl`. O pom já tem Testcontainers + JUnit configurados, só falta escrever | Antes da Fase 4 — a partir da geração por IA, um bug fica caro (chamada paga à API) |
+| **Sem testes automatizados** | Tudo verificado via `curl`. O pom já tem Testcontainers + JUnit configurados, só falta escrever | Era "antes da Fase 4" — Fase 4 (geração por IA) já foi concluída sem testes, então o prazo já passou. Prioridade alta agora, já que cada bug de regressão na geração custa uma chamada paga à API |
 | **`.env` esteve versionado** | Corrigido: `.env` saiu do índice do git, entrou no `.gitignore`, e existe um `.env.example` de molde. **O histórico ainda contém os valores antigos** | Se o repositório for público algum dia, trocar as senhas (elas continuam legíveis em commits anteriores) |
 | **Coleta síncrona** | `POST /collect` segura a requisição até acabar (~3s pra 621 vagas). Aceitável hoje | Se passar de ~10 boards, virar `@Async` e devolver 202 |
 
